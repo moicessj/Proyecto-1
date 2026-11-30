@@ -67,56 +67,200 @@ $tecnico_id = $_SESSION['id_usuario'];
 $mensaje = '';
 $tipo_mensaje = '';
 
+
 // Procesar formulario de actualización de estado / asignación / observación
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
     $nuevo_estado = trim($_POST['estado'] ?? '');
+
     $asignarse = isset($_POST['asignarse']);
+
     $comentario = trim($_POST['comentario'] ?? '');
 
-        // Solo el administrador puede modificar reportes
+
+    // Solo el administrador puede modificar reportes
+
     if (!$esAdministrador) {
+
         http_response_code(403);
+
         exit("No tienes permiso para modificar este reporte.");
+
     }
 
-     try {
-        $conexion->beginTransaction();
 
-        // 1. Asignar técnico si se marcó la casilla o si no tiene técnico y se envía
-        if ($asignarse) {
-            $sqlAsignar = "UPDATE public.reportes SET tecnico_id = :tecnico_id WHERE id = :id";
-            $stmtAsignar = $conexion->prepare($sqlAsignar);
-            $stmtAsignar->execute([':tecnico_id' => $tecnico_id, ':id' => $reporte_id]);
+    try {
+
+        // 1. Consultar el estado actual del reporte
+
+        $sqlActual = "SELECT estado, tecnico_id
+                      FROM public.reportes
+                      WHERE id = :id";
+
+        $stmtActual = $conexion->prepare($sqlActual);
+
+        $stmtActual->execute([
+            ':id' => $reporte_id
+        ]);
+
+        $reporteActual = $stmtActual->fetch(PDO::FETCH_ASSOC);
+
+
+        if (!$reporteActual) {
+
+            throw new Exception("No se encontró el reporte.");
+
         }
 
-        // 2. Actualizar estado y fecha de resolución si pasa a resuelto
-        if (!empty($nuevo_estado)) {
-            $fecha_res = ($nuevo_estado === 'Resuelto') ? date('Y-m-d H:i:s') : null;
-            $sqlEstado = "UPDATE public.reportes SET estado = :estado, fecha_resolucion = :fecha_res WHERE id = :id";
-            $stmtEstado = $conexion->prepare($sqlEstado);
-            $stmtEstado->execute([':estado' => $nuevo_estado, ':fecha_res' => $fecha_res, ':id' => $reporte_id]);
+
+        // 2. Comprobar si realmente existe algún cambio
+
+        $estadosPermitidos = [
+            'Pendiente',
+            'En proceso',
+            'Resuelto'
+        ];
+
+        if (!in_array($nuevo_estado, $estadosPermitidos, true)) {
+
+            throw new Exception("El estado seleccionado no es válido.");
+
         }
 
-        // 3. Registrar observación si se escribió un comentario
-        if (!empty($comentario)) {
-            $sqlObs = "INSERT INTO public.observaciones (reporte_id, tecnico_id, comentario) VALUES (:reporte_id, :tecnico_id, :comentario)";
-            $stmtObs = $conexion->prepare($sqlObs);
-            $stmtObs->execute([
-                ':reporte_id' => $reporte_id,
-                ':tecnico_id' => $tecnico_id,
-                ':comentario' => $comentario
-            ]);
+
+        // Comprobar si el estado es diferente al actual
+
+        $cambioEstado = (
+            $nuevo_estado !== $reporteActual['estado']
+        );
+
+
+        // Comprobar si se puede realizar una asignación
+
+        $cambioAsignacion = (
+            $asignarse &&
+            empty($reporteActual['tecnico_id'])
+        );
+
+
+        // Comprobar si se escribió una observación
+
+        $nuevaObservacion = ($comentario !== '');
+
+
+        // 3. Si no existe ningún cambio, no guardar nada
+
+        if (
+            !$cambioEstado &&
+            !$cambioAsignacion &&
+            !$nuevaObservacion
+        ) {
+
+            $mensaje = "No has realizado ningún cambio. Modifica algún campo antes de guardar.";
+
+            $tipo_mensaje = "info";
+
+        } else {
+
+
+            // 4. Guardar únicamente los cambios realizados
+
+            $conexion->beginTransaction();
+
+
+            // ASIGNAR TÉCNICO
+
+            if ($cambioAsignacion) {
+
+                $sqlAsignar = "UPDATE public.reportes
+                               SET tecnico_id = :tecnico_id
+                               WHERE id = :id
+                               AND tecnico_id IS NULL";
+
+                $stmtAsignar = $conexion->prepare($sqlAsignar);
+
+                $stmtAsignar->execute([
+                    ':tecnico_id' => $tecnico_id,
+                    ':id' => $reporte_id
+                ]);
+
+            }
+
+
+            // ACTUALIZAR ESTADO
+
+            if ($cambioEstado) {
+
+                $fecha_res = ($nuevo_estado === 'Resuelto')
+                    ? date('Y-m-d H:i:s')
+                    : null;
+
+                $sqlEstado = "UPDATE public.reportes
+                              SET estado = :estado,
+                                  fecha_resolucion = :fecha_res
+                              WHERE id = :id";
+
+                $stmtEstado = $conexion->prepare($sqlEstado);
+
+                $stmtEstado->execute([
+                    ':estado' => $nuevo_estado,
+                    ':fecha_res' => $fecha_res,
+                    ':id' => $reporte_id
+                ]);
+
+            }
+
+
+            // REGISTRAR OBSERVACIÓN
+
+            if ($nuevaObservacion) {
+
+                $sqlObs = "INSERT INTO public.observaciones
+                           (reporte_id, tecnico_id, comentario)
+                           VALUES (:reporte_id, :tecnico_id, :comentario)";
+
+                $stmtObs = $conexion->prepare($sqlObs);
+
+                $stmtObs->execute([
+
+                    ':reporte_id' => $reporte_id,
+
+                    ':tecnico_id' => $tecnico_id,
+
+                    ':comentario' => $comentario
+
+                ]);
+
+            }
+
+
+            // 5. Confirmar los cambios
+
+            $conexion->commit();
+
+            $mensaje = "¡Solicitud actualizada exitosamente!";
+
+            $tipo_mensaje = "exito";
+
         }
 
-        $conexion->commit();
-        $mensaje = "¡Solicitud actualizada exitosamente!";
-        $tipo_mensaje = "exito";
     } catch (Exception $e) {
-        $conexion->rollBack();
+
+        if ($conexion->inTransaction()) {
+
+            $conexion->rollBack();
+
+        }
+
         $mensaje = "Error al actualizar: " . $e->getMessage();
+
         $tipo_mensaje = "error";
+
     }
+
 }
+
 
 // Consultar detalles del reporte
 $sqlDetalle = "SELECT r.*, u.\"nombre_Completo\" AS solicitante, u.departamento, t.\"nombre_Completo\" AS tecnico_nombre
@@ -150,6 +294,7 @@ $observaciones = $stmtObsList->fetchAll(PDO::FETCH_ASSOC);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detalle de Reporte #<?php echo htmlspecialchars($reporte['id']); ?></title>
     <link rel="stylesheet" href="pagina_principal.css/Estilos2.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body>
     <header class="barra-superior">
@@ -175,13 +320,100 @@ $observaciones = $stmtObsList->fetchAll(PDO::FETCH_ASSOC);
 
         <div class="acciones-nav">
 
-            <a href="pagina_principal.php" class="cerrar-sesion">
-                ← Volver al panel
-            </a>
+            <a href="pagina_principal.php"
+   class="cerrar-sesion"
+   aria-label="Volver al panel"
+   title="Volver al panel">
 
-            <a href="cerrar_sesion.php" class="cerrar-sesion">
-                Cerrar sesión
-            </a>
+    <span aria-hidden="true">←</span>
+
+</a>
+
+            
+<details class="menu-usuario">
+
+    <!-- BOTÓN DE PERFIL -->
+
+    <summary class="boton-usuario"
+             aria-label="Abrir menú de usuario"
+             title="Mi cuenta">
+
+        <span class="icono-usuario">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <circle cx="12" cy="8" r="4"></circle>
+
+                <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path>
+
+            </svg>
+
+        </span>
+
+    </summary>
+
+
+    <!-- CONTENIDO DEL MENÚ -->
+
+    <div class="contenido-menu-usuario">
+
+        <div class="informacion-cuenta">
+
+            <span class="etiqueta-cuenta">
+                INFORMACIÓN DEL USUARIO
+            </span>
+
+            <strong class="nombre-cuenta">
+                <?= htmlspecialchars($_SESSION['usuario'] ?? 'Usuario', ENT_QUOTES, 'UTF-8') ?>
+            </strong>
+
+            <span class="correo-cuenta">
+                <?= htmlspecialchars($_SESSION['correo'] ?? 'Correo no disponible', ENT_QUOTES, 'UTF-8') ?>
+            </span>
+
+            <span class="rol-cuenta">
+                <?= htmlspecialchars(ucfirst($rolActual ?? 'solicitante'), ENT_QUOTES, 'UTF-8') ?>
+            </span>
+
+        </div>
+
+        <div class="separador-menu"></div>
+
+        <button type="button" class="opcion-menu">
+            <span class="icono-opcion">☾</span>
+            <span>Modo oscuro</span>
+            <span class="estado-proximamente">Próximamente</span>
+        </button>
+
+        <button type="button" class="opcion-menu">
+            <span class="icono-opcion">♧</span>
+            <span>Configurar autenticador</span>
+        </button>
+
+        <button type="button" class="opcion-menu">
+            <span class="icono-opcion">⚿</span>
+            <span>Cambiar contraseña</span>
+        </button>
+
+        <div class="separador-menu"></div>
+
+        <a href="cerrar_sesion.php"
+           class="opcion-menu opcion-cerrar">
+
+            <span class="icono-opcion">↪</span>
+            <span>Cerrar sesión</span>
+
+        </a>
+
+    </div>
+
+</details>
+
 
         </div>
 
@@ -190,11 +422,49 @@ $observaciones = $stmtObsList->fetchAll(PDO::FETCH_ASSOC);
 </header>
 
     <main>
-        <?php if (!empty($mensaje)): ?>
-            <div role="alert" style="padding: 0.8rem; margin-bottom: 1rem; border-left: 4px solid <?php echo ($tipo_mensaje === 'exito') ? '#2e7d32' : '#c62828'; ?>; font-weight: bold; color: <?php echo ($tipo_mensaje === 'exito') ? '#1b5e20' : '#b71c1c'; ?>;">
-                <?php echo htmlspecialchars($mensaje); ?>
-            </div>
-        <?php endif; ?>
+       
+
+<?php if (!empty($mensaje)): ?>
+
+<script>
+
+    Swal.fire({
+
+        
+icon: <?php
+
+    echo json_encode(
+        $tipo_mensaje === 'exito'
+            ? 'success'
+            : ($tipo_mensaje === 'info' ? 'info' : 'error')
+    );
+
+?>,
+
+title: <?php
+
+    echo json_encode(
+        $tipo_mensaje === 'exito'
+            ? '¡Cambios guardados!'
+            : ($tipo_mensaje === 'info'
+                ? 'Sin cambios'
+                : 'No se pudieron guardar los cambios')
+    );
+
+?>,
+
+        text: <?php echo json_encode($mensaje, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT); ?>,
+
+        confirmButtonText: 'Aceptar',
+
+        confirmButtonColor: '#244A73'
+
+    });
+
+</script>
+
+<?php endif; ?>
+
 
         <section class="detalle-reporte" aria-labelledby="titulo-detalle">
 
@@ -496,5 +766,6 @@ $observaciones = $stmtObsList->fetchAll(PDO::FETCH_ASSOC);
 
 </section>
     </main>
+    <script src="script_pagina/script2.js" defer></script>
 </body>
 </html>

@@ -126,6 +126,9 @@ $_SESSION['rol'] = $rol_usuario;
     <link rel="stylesheet" href="pagina_principal.css/Estilos2.css">
     <link rel="icon" type="image/png" href="imagenes/logo.png">
 </head>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <body>
        <!-- BARRA DE NAVEGACIÓN INSTITUCIONAL -->
 
@@ -151,46 +154,82 @@ $_SESSION['rol'] = $rol_usuario;
 
         <!-- MENÚ PRINCIPAL -->
 
-        <nav class="navegacion-principal"
-             aria-label="Menú principal">
+        
+<nav class="navegacion-principal"
+     aria-label="Menú principal">
 
-            <ul>
+    <ul>
 
-                <li>
-                    <a href="pagina_principal.php"
-                       class="enlace-activo"
-                       aria-current="page">
-                        Inicio
-                    </a>
-                </li>
+        <!-- INICIO -->
 
-                <li>
-                    <a href="#listado-reportes">
+        <li>
+            <a href="pagina_principal.php"
+               class="enlace-activo"
+               aria-current="page">
 
-                        <?= ($rol_usuario === 'solicitante')
-                            ? 'Mis reportes'
-                            : 'Reportes' ?>
+                Inicio
 
-                    </a>
-                </li>
+            </a>
+        </li>
 
-            </ul>
 
-        </nav>
+        <!-- MIS REPORTES -->
+
+        <li>
+            <a href="#listado-reportes">
+
+                <?= ($rol_usuario === 'solicitante')
+                    ? 'Mis reportes'
+                    : 'Reportes' ?>
+
+            </a>
+        </li>
+
+
+        <!-- NUEVO REPORTE -->
+
+        <?php if ($rol_usuario === 'solicitante'): ?>
+
+            <li>
+
+                <button
+                    type="button"
+                    id="abrir-modal-reporte"
+                    class="boton-nav-reporte"
+                    aria-haspopup="dialog"
+                    aria-controls="modal-reporte"
+                    aria-expanded="false">
+
+                    Nuevo reporte
+
+                </button>
+
+            </li>
+
+        <?php endif; ?>
+
+    </ul>
+
+</nav>
+
 
 
         <!-- USUARIO Y CIERRE DE SESIÓN -->
 
-        <div class="acciones-nav">
+        
+<!-- USUARIO Y MENÚ DESPLEGABLE -->
 
-            
 
-    <!-- BOTÓN DE USUARIO -->
+<div class="acciones-nav">
+
     <details class="menu-usuario">
 
-        <summary class="boton-usuario">
+        <!-- BOTÓN DE PERFIL -->
 
-            <!-- Icono de usuario -->
+        <summary class="boton-usuario"
+                 aria-label="Abrir menú de usuario"
+                 title="Mi cuenta">
+
             <span class="icono-usuario">
                 <svg viewBox="0 0 24 24"
                      fill="none"
@@ -200,93 +239,320 @@ $_SESSION['rol'] = $rol_usuario;
                      stroke-linejoin="round">
 
                     <circle cx="12" cy="8" r="4"></circle>
-
                     <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path>
 
                 </svg>
             </span>
 
-            <!-- Nombre y rol -->
-            <span class="texto-usuario">
-
-                <strong>
-                    <?= htmlspecialchars(
-                        $_SESSION['usuario'] ?? 'Usuario',
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>
-                </strong>
-
-                <small>
-                    <?= htmlspecialchars(
-                        ucfirst($rol_usuario ?? 'solicitante'),
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>
-                </small>
-
-            </span>
-
-            <!-- Flecha desplegable -->
-            <svg class="flecha-menu"
-                 viewBox="0 0 24 24"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="2">
-
-                <path d="m6 9 6 6 6-6"></path>
-
-            </svg>
-
         </summary>
 
-        <!-- CONTENIDO DESPLEGABLE -->
+        <!-- CONTENIDO DEL MENÚ -->
+
         <div class="contenido-menu-usuario">
 
-            <h4>Datos de la cuenta</h4>
+            <!-- INFORMACIÓN DEL USUARIO -->
 
-            <strong>
-                <?= htmlspecialchars(
-                    $_SESSION['usuario'] ?? 'Usuario',
-                    ENT_QUOTES,
-                    'UTF-8'
-                ) ?>
-            </strong>
+            <div class="informacion-cuenta">
 
-            <span>
-                <?= htmlspecialchars(
-                    $_SESSION['correo'] ?? 'Correo no disponible',
-                    ENT_QUOTES,
-                    'UTF-8'
-                ) ?>
-            </span>
+                <span class="etiqueta-cuenta">
+                    INFORMACIÓN DEL USUARIO
+                </span>
 
-            <span>
-                Rol:
-                <?= htmlspecialchars(
-                    ucfirst($rol_usuario ?? 'solicitante'),
-                    ENT_QUOTES,
-                    'UTF-8'
-                ) ?>
-            </span>
+                <strong class="nombre-cuenta">
+                    <?= htmlspecialchars($_SESSION['usuario'] ?? 'Usuario', ENT_QUOTES, 'UTF-8') ?>
+                </strong>
 
-        </div>
+                <span class="correo-cuenta">
+                    <?= htmlspecialchars($_SESSION['correo'] ?? 'Correo no disponible', ENT_QUOTES, 'UTF-8') ?>
+                </span>
 
-    </details>
+                <span class="rol-cuenta">
+                    <?= htmlspecialchars(ucfirst($rol_usuario ?? 'solicitante'), ENT_QUOTES, 'UTF-8') ?>
+                </span>
 
-    <!-- CERRAR SESIÓN -->
-    <a href="cerrar_sesion.php"
-       class="cerrar-sesion">
+            </div>
 
-        Cerrar sesión
+            <div class="separador-menu"></div>
 
-    </a>
+            <!-- MODO OSCURO -->
 
-</div>
+            <button type="button" class="opcion-menu">
+                <span class="icono-opcion">☾</span>
+                <span>Modo oscuro</span>
+                <span class="estado-proximamente">Próximamente</span>
+            </button>
+
+            <!-- AUTENTICADOR -->
+
+            <button type="button" class="opcion-menu">
+                <span class="icono-opcion">♧</span>
+                <span>Configurar autenticador</span>
+            </button>
+
+            <!-- CAMBIAR CONTRASEÑA -->
+
+            <button type="button" class="opcion-menu">
+                <span class="icono-opcion">⚿</span>
+                <span>Cambiar contraseña</span>
+            </button>
+
+            <div class="separador-menu"></div>
+
+            <!-- CERRAR SESIÓN -->
+
+            <a href="cerrar_sesion.php"
+               class="opcion-menu opcion-cerrar">
+
+                <span class="icono-opcion">↪</span>
+                <span>Cerrar sesión</span>
+
+             </a>
+
+            </div>
+
+        </details>
 
     </div>
 
+</div>
+
+       
+
     </header>
+
+
+<?php if ($rol_usuario === 'solicitante'): ?>
+
+
+<?php
+
+    // Comprobar si existe un mensaje
+    $hayMensajeReporte = isset($_SESSION['mensaje_reporte']);
+
+    // Guardar el contenido del mensaje
+    $mensajeReporte = $_SESSION['mensaje_reporte'] ?? '';
+
+    // Obtener el tipo de mensaje
+    $tipoMensajeReporte = $_SESSION['tipo_mensaje'] ?? '';
+
+    // Comprobar si ocurrió un error
+    $esErrorReporte = $hayMensajeReporte && $tipoMensajeReporte !== 'exito';
+
+    // Limpiar los mensajes de sesión
+    unset(
+        $_SESSION['mensaje_reporte'],
+        $_SESSION['tipo_mensaje']
+    );
+
+?>
+
+
+<!-- =====================================
+     MODAL DE REGISTRO DE REPORTES
+===================================== -->
+
+<dialog
+    id="modal-reporte"
+    class="modal-reporte"
+    aria-labelledby="titulo-modal-reporte"
+    data-auto-open="<?php echo $esErrorReporte ? 'true' : 'false'; ?>">
+
+    <div class="contenido-modal-reporte">
+
+        <!-- ENCABEZADO -->
+
+        <div class="encabezado-modal-reporte">
+
+            <div class="encabezado-formulario">
+
+                <h3 id="titulo-modal-reporte">
+                    Registrar Nuevo Reporte
+                </h3>
+
+                <p>
+                    Completa los siguientes campos para enviar tu solicitud de soporte técnico.
+                </p>
+
+            </div>
+
+            <!-- BOTÓN PARA CERRAR -->
+
+            <button
+                type="button"
+                id="cerrar-modal-reporte"
+                class="boton-cerrar-modal"
+                aria-label="Cerrar formulario">
+
+                <span aria-hidden="true">&times;</span>
+
+            </button>
+
+        </div>
+
+
+        <!-- MENSAJE DE RESPUESTA -->
+
+       
+<?php if ($esErrorReporte): ?>
+
+    <?php
+
+        $colorBordeMensaje = '#c62828';
+
+        $colorTextoMensaje = '#b71c1c';
+
+    ?>
+
+    <div
+        role="alert"
+        style="
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid <?php echo $colorBordeMensaje; ?>;
+            font-weight: bold;
+            color: <?php echo $colorTextoMensaje; ?>;
+        ">
+
+        <?php
+            echo htmlspecialchars(
+                $mensajeReporte,
+                ENT_QUOTES,
+                'UTF-8'
+            );
+        ?>
+
+    </div>
+
+<?php endif; ?>
+
+
+        <!-- FORMULARIO -->
+
+        <form
+            action="registrar_reporte.php"
+            method="POST"
+            class="formulario-reporte">
+
+
+            
+<div class="grupo-campo">
+
+    <label for="departamento">
+        Departamento
+    </label>
+
+    <select id="departamento" name="departamento" required>
+
+        <option value="" disabled selected>
+            Seleccione una opción
+        </option>
+
+        <option value="Sistemas">Sistemas</option>
+
+        <option value="Infraestructura">Infraestructura</option>
+
+        <option value="Seguridad">Seguridad</option>
+
+    </select>
+
+</div>
+
+
+
+            <div class="grupo-campo">
+
+                <label for="tipo_problema">
+                    Tipo de problema
+                </label>
+
+                <select
+                    id="tipo_problema"
+                    name="tipo_problema"
+                    required>
+
+                    <option value="" disabled selected>
+                        Seleccione una opción
+                    </option>
+
+                    <option value="Computadora">Computadora</option>
+                    <option value="Impresora">Impresora</option>
+                    <option value="Internet">Internet</option>
+                    <option value="Software">Software</option>
+                    <option value="Otros">Otros</option>
+
+                </select>
+
+            </div>
+
+
+            <div class="grupo-campo">
+
+                <label for="asunto">
+                    Asunto
+                </label>
+
+                <input
+                    type="text"
+                    id="asunto"
+                    name="asunto"
+                    required>
+
+            </div>
+
+
+            <div class="grupo-campo">
+
+                <label for="descripcion">
+                    Descripción detallada
+                </label>
+
+                <textarea
+                    id="descripcion"
+                    name="descripcion"
+                    rows="4"
+                    required></textarea>
+
+            </div>
+
+
+            <div class="grupo-campo">
+
+                <label for="prioridad">
+                    Prioridad
+                </label>
+
+                <select
+                    id="prioridad"
+                    name="prioridad"
+                    required>
+
+                    <option value="Baja">Baja</option>
+                    <option value="Media" selected>Media</option>
+                    <option value="Alta">Alta</option>
+
+                </select>
+
+            </div>
+
+
+            <button
+                type="submit"
+                name="guardar_reporte"
+                class="boton-enviar-reporte">
+
+                Enviar Reporte
+
+            </button>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+<?php endif; ?>
+
+
     <main>
         <section class="seccion-bienvenida">
             <!-- Esto mostrará dinámicamente el nombre de la persona que haya iniciado sesión -->
@@ -302,6 +568,11 @@ $_SESSION['rol'] = $rol_usuario;
     </div>
 </div>
 </section>
+
+
+
+
+
             <?php if ($rol_usuario === 'administrador'): ?>
         <section style="margin-top: 2rem; margin-bottom: 2rem;">
             <h3>Panel de Control (Resumen de Reportes)</h3>
@@ -330,65 +601,7 @@ $_SESSION['rol'] = $rol_usuario;
     <?php endif; ?>
 
 
-   <?php if ($rol_usuario === 'solicitante'): ?>
-   <section class="seccion-formulario">
-    <div class="encabezado-formulario">
-        <h3>Registrar Nuevo Reporte</h3>
-        <p>Completa los siguientes campos para enviar tu solicitud de soporte técnico.</p>
-    </div>
-        <?php if (isset($_SESSION['mensaje_reporte'])): ?>
-            <div role="alert" style="padding: 0.8rem; margin-bottom: 1rem; border-left: 4px solid <?php echo ($_SESSION['tipo_mensaje'] === 'exito') ? '#2e7d32' : '#c62828'; ?>; font-weight: bold; color: <?php echo ($_SESSION['tipo_mensaje'] === 'exito') ? '#1b5e20' : '#b71c1c'; ?>;">
-                <?php 
-                    echo htmlspecialchars($_SESSION['mensaje_reporte']); 
-                    unset($_SESSION['mensaje_reporte'], $_SESSION['tipo_mensaje']);
-                ?>
-            </div>
-        <?php endif; ?>
-        <form action="registrar_reporte.php" method="POST" class="formulario-reporte">
-
-            <div class="grupo-campo">
-    <label for="departamento">Departamento</label>
-    <input type="text" id="departamento" name="departamento" required>
-</div>
-
-            <div class="grupo-campo">
-    <label for="tipo_problema">Tipo de problema</label>
-    <select id="tipo_problema" name="tipo_problema" required>
-        <option value="" disabled selected>Seleccione una opción</option>
-        <option value="Computadora">Computadora</option>
-        <option value="Impresora">Impresora</option>
-        <option value="Internet">Internet</option>
-        <option value="Software">Software</option>
-        <option value="Otros">Otros</option>
-    </select>
-</div>
-
-           <div class="grupo-campo">
-    <label for="asunto">Asunto</label>
-    <input type="text" id="asunto" name="asunto" required>
-</div>
-
-            <div class="grupo-campo">
-    <label for="descripcion">Descripción detallada</label>
-    <textarea id="descripcion" name="descripcion" rows="4" required></textarea>
-</div>
-
-            <div class="grupo-campo">
-    <label for="prioridad">Prioridad</label>
-    <select id="prioridad" name="prioridad" required>
-        <option value="Baja">Baja</option>
-        <option value="Media" selected>Media</option>
-        <option value="Alta">Alta</option>
-    </select>
-</div>
-
-            <button type="submit" name="guardar_reporte" class="boton-enviar-reporte">
-    Enviar Reporte
-</button>
-        </form>
-    </section>
-    <?php endif; ?>
-
+  
 
 
     <section id="listado-reportes" style="margin-top: 3rem;">
@@ -468,5 +681,34 @@ $_SESSION['rol'] = $rol_usuario;
 </section>
 
     </main>
+<script src="script_pagina/script2.js" defer></script>
+
+
+<?php if (
+    $hayMensajeReporte &&
+    $tipoMensajeReporte === 'exito'
+): ?>
+
+<script>
+
+    Swal.fire({
+
+        icon: 'success',
+
+        title: '¡Reporte registrado!',
+
+        text: <?php echo json_encode($mensajeReporte, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT); ?>,
+
+        confirmButtonText: 'Aceptar',
+
+        confirmButtonColor: '#244A73'
+
+    });
+
+</script>
+
+<?php endif; ?>
+
+
 </body>
 </html>
