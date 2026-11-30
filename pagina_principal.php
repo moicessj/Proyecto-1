@@ -46,8 +46,7 @@ if (!in_array($rol_usuario, ['solicitante', 'administrador'], true)) {
 
 $_SESSION['rol'] = $rol_usuario;
 
-        // Capturar filtros de búsqueda si existen
-        $busqueda = trim($_GET['buscar'] ?? '');
+        // Capturar el filtro de estado seleccionado
         $filtro_estado = trim($_GET['estado'] ?? '');
 
         // Construir condiciones dinámicas de forma segura
@@ -66,11 +65,6 @@ $_SESSION['rol'] = $rol_usuario;
             $parametros[':estado'] = $filtro_estado;
         }
 
-        // Búsqueda por asunto, departamento o tipo de problema
-        if (!empty($busqueda)) {
-            $condiciones[] = "(r.asunto ILIKE :buscar OR u.departamento ILIKE :buscar OR r.tipo_problema ILIKE :buscar)";
-            $parametros[':buscar'] = '%' . $busqueda . '%';
-        }
 
         $whereSQL = "";
         if (!empty($condiciones)) {
@@ -123,6 +117,8 @@ $_SESSION['rol'] = $rol_usuario;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reportes del IVSS</title>
+    <link rel="stylesheet"
+      href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
     <link rel="stylesheet" href="pagina_principal.css/Estilos2.css">
     <link rel="icon" type="image/png" href="imagenes/logo.png">
 </head>
@@ -607,26 +603,71 @@ $_SESSION['rol'] = $rol_usuario;
     <section id="listado-reportes" style="margin-top: 3rem;">
     <h3>Listado de Reportes</h3>
 
-<form method="GET" action="pagina_principal.php" style="margin: 1rem 0; display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
-    <div>
-        <label for="buscar" style="display: block; font-weight: bold; margin-bottom: 0.3rem;">Buscar:</label>
-        <input type="text" id="buscar" name="buscar" placeholder="Asunto, departamento..." value="<?php echo htmlspecialchars($_GET['buscar'] ?? ''); ?>" style="padding: 0.5rem; font-size: 1rem;">
-    </div>
+<!-- =====================================
+     FILTROS DEL LISTADO DE REPORTES
+===================================== -->
 
-    <div>
-        <label for="estado" style="display: block; font-weight: bold; margin-bottom: 0.3rem;">Estado:</label>
-        <select id="estado" name="estado" style="padding: 0.5rem; font-size: 1rem;">
-            <option value="">Todos</option>
-            <option value="Pendiente" <?php echo (($_GET['estado'] ?? '') === 'Pendiente') ? 'selected' : ''; ?>>Pendiente</option>
-            <option value="En proceso" <?php echo (($_GET['estado'] ?? '') === 'En proceso') ? 'selected' : ''; ?>>En proceso</option>
-            <option value="Resuelto" <?php echo (($_GET['estado'] ?? '') === 'Resuelto') ? 'selected' : ''; ?>>Resuelto</option>
+<form method="GET"
+      action="pagina_principal.php"
+      class="filtros-reportes">
+
+    <!-- FILTRO POR ESTADO -->
+
+    <div class="campo-filtro">
+
+        <label for="estado">
+            Estado:
+        </label>
+
+        <select id="estado" name="estado">
+
+            <option value="">
+                Todos
+            </option>
+
+            <option value="Pendiente"
+                <?= (($_GET['estado'] ?? '') === 'Pendiente') ? 'selected' : '' ?>>
+
+                Pendiente
+
+            </option>
+
+            <option value="En proceso"
+                <?= (($_GET['estado'] ?? '') === 'En proceso') ? 'selected' : '' ?>>
+
+                En proceso
+
+            </option>
+
+            <option value="Resuelto"
+                <?= (($_GET['estado'] ?? '') === 'Resuelto') ? 'selected' : '' ?>>
+
+                Resuelto
+
+            </option>
+
         </select>
+
     </div>
 
-    <div>
-        <button type="submit" style="padding: 0.55rem 1rem; font-size: 1rem; cursor: pointer; background-color: #243b55; color: white; border: none; border-radius: 4px;">Filtrar</button>
-        <a href="pagina_principal.php" style="margin-left: 0.5rem; font-size: 0.95rem; color: #243b55;">Limpiar</a>
+
+    <!-- BOTONES DEL FILTRO -->
+
+    <div class="acciones-filtro">
+
+        <button type="submit" class="boton-filtrar">
+            Filtrar
+        </button>
+
+        <a href="pagina_principal.php#listado-reportes"
+           class="boton-limpiar">
+
+            Limpiar
+
+        </a>
+
     </div>
+
 </form>
 
     <?php if (!empty($error_consulta)): ?>
@@ -634,57 +675,265 @@ $_SESSION['rol'] = $rol_usuario;
     <?php elseif (empty($lista_reportes)): ?>
         <p>No hay reportes registrados en este momento.</p>
     <?php else: ?>
-        <div style="overflow-x: auto;">
-            <table style="width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.95rem;">
-                <thead>
-                    <tr style="background-color: #f4f4f4; text-align: left; border-bottom: 2px solid #ccc;">
-                        <th style="padding: 0.75rem; border: 1px solid #ddd;">Código</th>
-                        <th style="padding: 0.75rem; border: 1px solid #ddd;">Fecha</th>
-                        <th style="padding: 0.75rem; border: 1px solid #ddd;">Departamento</th>
-                        <th style="padding: 0.75rem; border: 1px solid #ddd;">Solicitante</th>
-                        <th style="padding: 0.75rem; border: 1px solid #ddd;">Problema</th>
-                        <th style="padding: 0.75rem; border: 1px solid #ddd;">Asunto</th>
-                        <th style="padding: 0.75rem; border: 1px solid #ddd;">Prioridad</th>
-                        <th style="padding: 0.75rem; border: 1px solid #ddd;">Estado</th>
-                        <th style="padding: 0.75rem; border: 1px solid #ddd;">Técnico</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($lista_reportes as $rep): ?>
-                        <tr style="border-bottom: 1px solid #ddd;">
-                           
-                            <td style="padding: 0.75rem; border: 1px solid #ddd;">
+        
+<!-- =====================================
+     TABLA DATATABLES - REPORTES
+===================================== -->
 
-    <a href="detalle_reporte.php?id=<?php echo (int)$rep['id']; ?>"
-       style="color: #244A73; font-weight: bold; text-decoration: underline;">
+<div class="tabla-reportes-contenedor">
 
-        #<?php echo htmlspecialchars($rep['id']); ?>
+    <table id="tabla-reportes"
+           class="display nowrap"
+           style="width:100%">
 
-    </a>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Fecha</th>
+                <th>Departamento</th>
+                <th>Solicitante</th>
+                <th>Problema</th>
+                <th>Asunto</th>
+                <th>Prioridad</th>
+                <th>Estado</th>
+                <th>Técnico</th>
+            </tr>
+        </thead>
 
-</td>
+        <tbody>
 
-                            <td style="padding: 0.75rem; border: 1px solid #ddd;"><?php echo htmlspecialchars($rep['fecha_creacion']); ?></td>
-                            <td style="padding: 0.75rem; border: 1px solid #ddd;"><?php echo htmlspecialchars($rep['departamento']); ?></td>
-                            <td style="padding: 0.75rem; border: 1px solid #ddd;"><?php echo htmlspecialchars($rep['solicitante']); ?></td>
-                            <td style="padding: 0.75rem; border: 1px solid #ddd;"><?php echo htmlspecialchars($rep['tipo_problema']); ?></td>
-                            <td style="padding: 0.75rem; border: 1px solid #ddd;"><?php echo htmlspecialchars($rep['asunto']); ?></td>
-                            <td style="padding: 0.75rem; border: 1px solid #ddd;"><?php echo htmlspecialchars($rep['prioridad']); ?></td>
-                            <td style="padding: 0.75rem; border: 1px solid #ddd;"><?php echo htmlspecialchars($rep['estado']); ?></td>
-                            <td style="padding: 0.75rem; border: 1px solid #ddd;"><?php echo htmlspecialchars($rep['tecnico'] ?? 'Sin asignar'); ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
+            <?php foreach ($lista_reportes as $rep): ?>
+
+                <?php
+
+                // Determinar la clase visual del estado
+
+                $claseEstado = 'estado-pendiente';
+
+                if ($rep['estado'] === 'Resuelto') {
+
+                    $claseEstado = 'estado-resuelto';
+
+                } elseif ($rep['estado'] === 'En proceso') {
+
+                    $claseEstado = 'estado-proceso';
+
+                }
+
+
+                // Determinar la clase visual de prioridad
+
+                $clasePrioridad = 'prioridad-media';
+
+                if ($rep['prioridad'] === 'Alta') {
+
+                    $clasePrioridad = 'prioridad-alta';
+
+                } elseif ($rep['prioridad'] === 'Baja') {
+
+                    $clasePrioridad = 'prioridad-baja';
+
+                }
+
+                ?>
+
+                <tr>
+
+                    <!-- CÓDIGO -->
+                    <td data-label="Código">
+                        <a class="enlace-codigo-reporte"
+                           href="detalle_reporte.php?id=<?= (int)$rep['id'] ?>">
+
+                            #<?= htmlspecialchars($rep['id'], ENT_QUOTES, 'UTF-8') ?>
+
+                        </a>
+                    </td>
+
+                    <!-- FECHA -->
+                    <td data-label="Fecha">
+                        <?= htmlspecialchars($rep['fecha_creacion'], ENT_QUOTES, 'UTF-8') ?>
+                    </td>
+
+                    <!-- DEPARTAMENTO -->
+                    <td data-label="Departamento">
+                        <?= htmlspecialchars($rep['departamento'], ENT_QUOTES, 'UTF-8') ?>
+                    </td>
+
+                    <!-- SOLICITANTE -->
+                    <td data-label="Solicitante">
+                        <?= htmlspecialchars($rep['solicitante'], ENT_QUOTES, 'UTF-8') ?>
+                    </td>
+
+                    <!-- PROBLEMA -->
+                    <td data-label="Problema">
+                        <?= htmlspecialchars($rep['tipo_problema'], ENT_QUOTES, 'UTF-8') ?>
+                    </td>
+
+                    <!-- ASUNTO -->
+                    <td data-label="Asunto">
+                        <?= htmlspecialchars($rep['asunto'], ENT_QUOTES, 'UTF-8') ?>
+                    </td>
+
+                    <!-- PRIORIDAD -->
+                    <td data-label="Prioridad">
+                        <span class="etiqueta-prioridad <?= $clasePrioridad ?>">
+
+                            <?= htmlspecialchars($rep['prioridad'], ENT_QUOTES, 'UTF-8') ?>
+
+                        </span>
+                    </td>
+
+                    <!-- ESTADO -->
+                    <td data-label="Estado">
+                        <span class="etiqueta-estado-tabla <?= $claseEstado ?>">
+
+                            <?= htmlspecialchars($rep['estado'], ENT_QUOTES, 'UTF-8') ?>
+
+                        </span>
+                    </td>
+
+                    <!-- TÉCNICO -->
+                    <td data-label="Técnico">
+                        <?= htmlspecialchars($rep['tecnico'] ?? 'Sin asignar', ENT_QUOTES, 'UTF-8') ?>
+                    </td>
+
+                </tr>
+
+            <?php endforeach; ?>
+
+        </tbody>
+
+    </table>
+
+</div>
+
     <?php endif; ?>
 </section>
 
     </main>
+    <!-- =====================================
+     BIBLIOTECA JQUERY
+===================================== -->
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+
+<!-- =====================================
+     BIBLIOTECA JAVASCRIPT DATATABLES
+===================================== -->
+
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+
+<!-- =====================================
+     CONFIGURACIÓN DE DATATABLES
+===================================== -->
+
+<script>
+
+$(document).ready(function () {
+
+    // Identificar la tabla de reportes
+    const tablaReportes = $('#tabla-reportes');
+
+    // Comprobar que la tabla exista antes de inicializarla
+    if (tablaReportes.length === 0) {
+        return;
+    }
+
+    // Inicializar DataTables
+    tablaReportes.DataTable({
+
+        // CONFIGURACIÓN DEL IDIOMA
+        language: {
+
+            decimal: ",",
+
+            emptyTable: "No hay reportes disponibles",
+
+            info: "Mostrando _START_ a _END_ de _TOTAL_ reportes",
+
+            infoEmpty: "Mostrando 0 a 0 de 0 reportes",
+
+            infoFiltered: "(filtrado de _MAX_ reportes en total)",
+
+            lengthMenu: "Mostrar _MENU_ reportes",
+
+            loadingRecords: "Cargando...",
+
+            processing: "Procesando...",
+
+            search: "Buscar:",
+
+            zeroRecords: "No se encontraron reportes coincidentes",
+
+            paginate: {
+
+                first: "Primero",
+
+                last: "Último",
+
+                next: "Siguiente",
+
+                previous: "Anterior"
+
+            }
+
+        },
+
+
+        // CANTIDAD INICIAL DE REGISTROS
+        pageLength: 10,
+
+
+        // OPCIONES DE CANTIDAD DE REGISTROS
+        lengthMenu: [
+
+            [10, 25, 50, 100],
+
+            [10, 25, 50, 100]
+
+        ],
+
+
+        // PERMITIR ORDENAR LAS COLUMNAS
+        ordering: true,
+
+
+        // CONSERVAR EL ORDEN ORIGINAL DE PHP AL INICIAR
+        order: [],
+
+
+        // ACTIVAR BUSCADOR
+        searching: true,
+
+
+        // ACTIVAR PAGINACIÓN
+        paging: true,
+
+
+        // MOSTRAR INFORMACIÓN DE REGISTROS
+        info: true,
+
+
+        // PERMITIR DESPLAZAMIENTO HORIZONTAL
+        scrollX: true,
+
+
+        // AJUSTE AUTOMÁTICO DE COLUMNAS
+        autoWidth: false
+
+    });
+
+});
+
+</script>
+
+
 <script src="script_pagina/script2.js" defer></script>
 
 
 <?php if (
+    isset($hayMensajeReporte, $tipoMensajeReporte, $mensajeReporte) &&
     $hayMensajeReporte &&
     $tipoMensajeReporte === 'exito'
 ): ?>
