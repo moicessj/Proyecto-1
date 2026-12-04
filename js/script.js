@@ -57,100 +57,97 @@ if (correoRegistro && dominioCorreoRegistro && mensajeCorreo) {
     }
 
     // Consultar si el correo ya existe
-    async function comprobarCorreoRegistro() {
+    // Consultar si el correo ya existe
+async function comprobarCorreoRegistro() {
 
-        const parteLocal = correoRegistro.value.trim();
+    const parteLocal = correoRegistro.value.trim();
 
-        // Si está vacío, limpiar el mensaje
-        if (parteLocal === "") {
+    // Si está vacío, limpiar el mensaje
+    if (parteLocal === "") {
 
-            mensajeCorreo.textContent = "";
-            mensajeCorreo.className = "mensaje-correo";
+        mensajeCorreo.textContent = "";
+        mensajeCorreo.className = "mensaje-correo";
 
-            return;
+        return;
+    }
+
+    // Validar la parte escrita
+    if (!correoRegistro.checkValidity()) {
+
+        mensajeCorreo.textContent =
+            "Ingresa una parte válida del correo.";
+
+        mensajeCorreo.className =
+            "mensaje-correo visible error";
+
+        return;
+    }
+
+    // Obtener el correo completo
+    const correo = obtenerCorreoCompleto();
+
+    // Validar el correo completo
+    if (!verificarFormatoCorreo(correo)) {
+
+        mensajeCorreo.textContent =
+            "Ingresa un correo válido.";
+
+        mensajeCorreo.className =
+            "mensaje-correo visible error";
+
+        return;
+    }
+
+    // Preparar información para PHP
+    const datos = new FormData();
+
+    datos.append("correo", correo);
+
+    try {
+
+        const response = await fetch("validar_correo.php", {
+
+            method: "POST",
+
+            body: datos
+
+        });
+
+        if (!response.ok) {
+
+            throw new Error("Error del servidor");
 
         }
 
-        // Validar la parte escrita
-        if (!correoRegistro.checkValidity()) {
+        const data = await response.json();
 
-            mensajeCorreo.textContent =
-                "Ingresa una parte válida del correo.";
+        mensajeCorreo.textContent = data.mensaje;
+
+        if (data.existe) {
 
             mensajeCorreo.className =
-                "mensaje-correo error";
+                "mensaje-correo visible error";
 
-            return;
-
-        }
-
-        // Obtener el correo completo
-        const correo = obtenerCorreoCompleto();
-
-        // Validar el correo completo
-        if (!verificarFormatoCorreo(correo)) {
-
-            mensajeCorreo.textContent =
-                "Ingresa un correo válido.";
+        } else {
 
             mensajeCorreo.className =
-                "mensaje-correo error";
-
-            return;
+                "mensaje-correo visible success";
 
         }
 
-        // Preparar información para PHP
-        const datos = new FormData();
+    } catch (error) {
 
-        datos.append("correo", correo);
+        mensajeCorreo.textContent =
+            "No se pudo comprobar el correo.";
 
-        try {
+        mensajeCorreo.className =
+            "mensaje-correo visible error";
 
-            const response = await fetch("validar_correo.php", {
-
-                method: "POST",
-
-                body: datos
-
-            });
-
-            if (!response.ok) {
-
-                throw new Error("Error del servidor");
-
-            }
-
-            const data = await response.json();
-
-            mensajeCorreo.textContent = data.mensaje;
-
-            if (data.existe) {
-
-                mensajeCorreo.className =
-                    "mensaje-correo error";
-
-            } else {
-
-                mensajeCorreo.className =
-                    "mensaje-correo success";
-
-            }
-
-        } catch (error) {
-
-            mensajeCorreo.textContent =
-                "No se pudo comprobar el correo.";
-
-            mensajeCorreo.className =
-                "mensaje-correo error";
-
-            console.error(error);
-
-        }
+        console.error(error);
 
     }
 
+}
     // Validar cuando el usuario sale del campo
     correoRegistro.addEventListener(
         "blur",
@@ -220,25 +217,24 @@ botonesMostrar.forEach(function (boton) {
 
 
 
-    const campos = [
-        {
-            input: document.getElementById("nombreCompleto"),
-            error: document.getElementById("errorNombre")
-        },
-        {
-            input: document.getElementById("correoRegistro"),
-            error: document.getElementById("errorCorreo")
-        },
-        {
-            input: document.getElementById("contrasenaRegistro"),
-            error: document.getElementById("errorContrasena")
-        },
-        {
-    input: document.getElementById("confirmarContrasenaRegistro"),
-    error: document.getElementById("errorConfirmarContrasena")
-}
-    ];
+   const campos = [
 
+    {
+        input: document.getElementById("nombreCompleto"),
+        error: document.getElementById("errorNombre")
+    },
+
+    {
+        input: document.getElementById("contrasenaRegistro"),
+        error: document.getElementById("errorContrasena")
+    },
+
+    {
+        input: document.getElementById("confirmarContrasenaRegistro"),
+        error: document.getElementById("errorConfirmarContrasena")
+    }
+
+];
     if (!formulario) return;
 
     const contrasena = document.getElementById("contrasenaRegistro");
@@ -342,24 +338,48 @@ contrasena.addEventListener("input", validarConfirmacion);
         if (!campo.input || !campo.error) return;
 
         // Mostrar error cuando se sale de un campo incorrecto
-        campo.input.addEventListener("blur", function () {
+        // Mostrar el mensaje cuando se sale de un campo
+campo.input.addEventListener("blur", function () {
 
-            if (!campo.input.checkValidity()) {
-                campo.error.classList.add("visible");
-            }
+    // Tratamiento especial para la contraseña
+    if (campo.input.id === "contrasenaRegistro") {
 
-        });
+        campo.error.classList.toggle(
+            "visible",
+            campo.input.value.length > 0
+        );
+
+        return;
+    }
+
+    // Validación de los demás campos
+    if (!campo.input.checkValidity()) {
+
+        campo.error.classList.add("visible");
+
+    }
+
+});
 
         /// Actualizar mensajes mientras el usuario escribe
-    campo.input.addEventListener("input", function () {
+    // Actualizar mensajes mientras el usuario escribe
+campo.input.addEventListener("input", function () {
 
+    // Tratamiento especial para la contraseña
+    if (campo.input.id === "contrasenaRegistro") {
+
+        campo.error.classList.toggle(
+            "visible",
+            campo.input.value.length > 0
+        );
+
+        return;
+    }
+
+    // Ocultar el error cuando los demás campos sean válidos
     if (campo.input.checkValidity()) {
 
         campo.error.classList.remove("visible");
-
-    } else if (campo.input.id === "contrasenaRegistro") {
-
-        campo.error.classList.add("visible");
 
     }
 

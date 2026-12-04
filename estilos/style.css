@@ -138,7 +138,7 @@ body {
 
 
 .icons {
-    margin: 15px 0;
+    display: none;
 }
 
 .icons i {
@@ -158,13 +158,13 @@ body {
 }
 
 .form {
-    margin: 30px 0 0;
+    margin: 18px 0 0;
 }
 
 .form label {
     display: flex;
     align-items: center;
-    margin-bottom: 15px;
+    margin-bottom: 4px;
     border: 2px solid #64748B;
     border-radius: 20px;
     padding: 0 10px;
@@ -210,7 +210,7 @@ body {
 
 @media screen and (max-width: 750px) {
     html {
-        font-size: 12px;
+        font-size: 16px;
     }
 }
 
@@ -293,7 +293,7 @@ h4 {
 
 .campo {
     width: 100%;
-    margin: 0 auto 1rem auto;
+    margin: 0 auto .55rem auto;
     text-align: left;
 }
 
@@ -368,8 +368,186 @@ h4 {
 }
 
 
-.error-campo.visible {
+/* =====================================
+   MENSAJES DE VALIDACIÓN ACCESIBLES
+===================================== */
+
+/* Espacios reservados para los mensajes */
+.error-campo,
+.mensaje-correo {
     display: block;
+    width: 100%;
+
+    min-height: 1.5rem;
+    height: auto;
+
+    margin: .2rem 0 .3rem;
+    padding: 0;
+
+    font-size: 1rem;
+    line-height: 1.4;
+    font-weight: 500;
+
+    visibility: hidden;
+    opacity: 0;
+
+    transform: translateY(-3px);
+
+    overflow-wrap: anywhere;
+    white-space: normal;
+
+    transition:
+        opacity .2s ease,
+        transform .2s ease,
+        visibility 0s linear .2s;
+}
+
+/* Mostrar los mensajes */
+.error-campo.visible,
+.mensaje-correo.visible {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+
+    transition-delay: 0s;
+}
+
+/* Colores de errores */
+.error-campo,
+.mensaje-correo.error {
+    color: #9b1c1c;
+}
+
+/* Colores de éxito */
+.mensaje-correo.success {
+    color: #176b36;
+}
+
+.mensaje-correo.success::before {
+    content: "✓ ";
+    font-weight: 700;
+}
+
+.mensaje-correo.error::before {
+    content: "! ";
+    font-weight: 700;
+}
+
+/* =====================================
+   REQUISITOS DE CONTRASEÑA
+===================================== */
+
+.requisitos-contrasena {
+    display: flex;
+    flex-wrap: wrap;
+
+    align-items: center;
+    align-content: center;
+
+    gap: 0 12px;
+
+    height: 2.6rem;
+    min-height: 2.6rem;
+
+    margin: .15rem 0 .1rem;
+
+    font-size: 1rem;
+    line-height: 1.25rem;
+
+    white-space: normal;
+    text-overflow: clip;
+    overflow: hidden;
+}
+
+.requisitos-contrasena.visible {
+    display: flex;
+}
+
+/* Cada requisito */
+.requisitos-contrasena span {
+    display: inline;
+    white-space: nowrap;
+    font-size: 1rem;
+}
+
+/* Requisito cumplido */
+.requisitos-contrasena .requisito-cumplido {
+    color: #176b36;
+}
+
+.requisitos-contrasena .requisito-cumplido::before {
+    content: "✓ ";
+    font-weight: 700;
+}
+
+/* Requisito pendiente */
+.requisitos-contrasena .requisito-pendiente {
+    color: #9b1c1c;
+}
+
+.requisitos-contrasena .requisito-pendiente::before {
+    content: "○ ";
+    font-weight: 700;
+}
+
+/* Error devuelto por PHP: no reservar espacio adicional
+   mientras no exista un error */
+#errorContrasenaServidor {
+    display: none;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+}
+
+#errorContrasenaServidor.visible {
+    display: block;
+    min-height: 1.5rem;
+    margin: .2rem 0 .3rem;
+}
+
+/* Notificaciones generales */
+.form-message {
+    display: block;
+
+    height: 1.5rem;
+    min-height: 1.5rem;
+
+    margin: .25rem 0;
+
+    font-size: 1rem;
+    line-height: 1.5rem;
+
+    visibility: hidden;
+    opacity: 0;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    transition: opacity .2s ease, visibility .2s ease;
+}
+
+.form-message.visible {
+    visibility: visible;
+    opacity: 1;
+}
+
+.form-message.success {
+    color: #176b36;
+}
+
+.form-message.error {
+    color: #9b1c1c;
+}
+
+/* Menos movimiento para quien lo prefiera */
+@media (prefers-reduced-motion: reduce) {
+    .error-campo,
+    .mensaje-correo,
+    .form-message {
+        transition: none;
+        transform: none;
+    }
 }
 
 /* =====================================
@@ -384,7 +562,7 @@ h4 {
     width: 100%;
     min-width: 0;
 
-    margin-bottom: 15px;
+    margin-bottom: 0;
 
     border: 2px solid #64748B;
     border-radius: 20px;
@@ -523,7 +701,7 @@ h4 {
 .password-control {
     position: relative;
     width: 100%;
-    margin-bottom: 15px;
+    margin-bottom: 0;
 }
 
 /* CAMPO DE CONTRASEÑA */
@@ -594,14 +772,732 @@ h4 {
     margin: 0 auto 18px;
 }
 
-.requisitos-contrasena span {
-    display: inline;
+/* =====================================
+   DISTRIBUCIÓN Y ESPACIADO DEL FORMULARIO
+===================================== */
+
+/* Ambas ventanas pueden crecer cuando sea necesario */
+.container-form.register,
+.container-form.login {
+    height: auto;
+    min-height: 500px;
 }
 
-.requisitos-contrasena .requisito-cumplido {
-    color: green;
+/* Panel transparente */
+.form-information {
+    padding: 24px 0;
+    box-sizing: border-box;
 }
 
-.requisitos-contrasena .requisito-pendiente {
-    color: red;
+/* Contenido interior del formulario */
+.form-information-childs {
+    width: 100%;
+    max-width: 680px;
+    min-width: 0;
+
+    padding: 20px 32px;
+
+    box-sizing: border-box;
+}
+
+/* Separación entre campos */
+.campo {
+    margin: 0 auto .45rem;
+}
+
+/* Títulos de los campos */
+.campo h4 {
+    font-size: 1rem;
+    line-height: 1.4;
+    margin: 0 0 .35rem;
+}
+
+/* Campos de entrada */
+.form label {
+    margin-bottom: 0;
+}
+
+.form label input {
+    font-size: 1rem;
+    line-height: 1.4;
+    min-height: 42px;
+}
+
+/* Correo */
+.form .correo-control {
+    margin-bottom: 0;
+}
+
+.form .correo-control .dominio-correo {
+    font-size: .9rem;
+    min-height: 40px;
+}
+
+/* Contraseña */
+.password-control {
+    margin-bottom: 0;
+}
+
+/* Botones de registro e inicio de sesión */
+.form input[type="submit"] {
+    display: block;
+
+    min-height: 44px;
+
+    margin: 12px auto 8px;
+    padding: 10px 24px;
+
+    font-size: 1rem;
+}
+
+/* Ajustes para teléfonos */
+@media screen and (max-width: 580px) {
+
+    .form-information-childs {
+        padding: 18px 22px 24px;
+    }
+
+    .requisitos-contrasena {
+        height: 3.9rem;
+        min-height: 3.9rem;
+    }
+
+    .error-campo:not(.requisitos-contrasena),
+    .mensaje-correo {
+        min-height: 2.7rem;
+    }
+
+}
+
+/* Teléfonos pequeños */
+@media screen and (max-width: 380px) {
+
+    .requisitos-contrasena {
+        height: 4.8rem;
+        min-height: 4.8rem;
+    }
+
+}
+
+
+/* =========================================
+   DISEÑO MÓVIL OPTIMIZADO
+   REGISTRO E INICIO DE SESIÓN
+========================================= */
+
+@media screen and (max-width: 580px) {
+
+    /* Página */
+    body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+
+        place-items: start center;
+
+        min-height: 100vh;
+        min-height: 100svh;
+
+        padding: 10px;
+
+        background-attachment: scroll;
+    }
+
+    /* Tarjetas de registro e inicio de sesión */
+    .container-form,
+    .container-form.register,
+    .container-form.login {
+
+        width: 100%;
+        max-width: 430px;
+        min-width: 0;
+
+        height: auto;
+        min-height: 0;
+
+        flex-direction: column;
+
+        margin: 0 auto;
+
+        border-radius: 18px;
+
+        overflow: hidden;
+    }
+
+    /* =====================================
+       BARRA SUPERIOR DE NAVEGACIÓN
+    ===================================== */
+
+    .container-form .information {
+
+        display: flex;
+
+        width: 100%;
+        min-height: 56px;
+
+        align-items: center;
+        justify-content: center;
+
+        padding: 8px 12px;
+
+        border-radius: 18px 18px 0 0;
+    }
+
+    /* Contenedor del contenido de bienvenida */
+    .container-form .information .info-childs {
+
+        display: flex;
+
+        width: 100%;
+
+        align-items: center;
+        justify-content: center;
+
+        padding: 0;
+    }
+
+    /* Ocultar contenido de bienvenida en teléfonos */
+    .container-form .information .logo-bienvenida,
+    .container-form .information .info-childs h2,
+    .container-form .information .info-childs p {
+
+        display: none;
+    }
+
+    /* Botón para cambiar entre formularios */
+    .container-form .information .info-childs input[type="button"] {
+
+        display: block;
+
+        min-height: 42px;
+
+        margin: 0;
+
+        padding: 8px 22px;
+
+        font-size: 1rem;
+
+        border-radius: 22px;
+    }
+
+    /* =====================================
+       PANEL DEL FORMULARIO
+    ===================================== */
+
+    .form-information {
+
+        width: 100%;
+
+        padding: 14px 0 18px;
+
+        border-radius: 0 0 18px 18px;
+    }
+
+    .form-information-childs {
+
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+
+        padding: 14px 18px 18px;
+    }
+
+    /* Título principal */
+    .form-information-childs h2 {
+
+        font-size: 1.65rem;
+
+        line-height: 1.2;
+
+        margin-bottom: 5px;
+    }
+
+    /* Texto secundario */
+    .form-information-childs > p:not(.form-message) {
+
+        font-size: 1rem;
+
+        line-height: 1.4;
+
+        margin: 6px 0 10px;
+    }
+
+    /* =====================================
+       CAMPOS DEL FORMULARIO
+    ===================================== */
+
+    .form {
+
+        width: 100%;
+
+        margin: 12px 0 0;
+    }
+
+    .campo {
+
+        width: 100%;
+
+        margin: 0 auto .4rem;
+    }
+
+    .campo h4 {
+
+        font-size: 1rem;
+
+        line-height: 1.35;
+
+        margin: 0 0 .25rem;
+    }
+
+    /* Cajas de entrada */
+    .form label {
+
+        width: 100%;
+
+        min-height: 44px;
+
+        margin-bottom: 0;
+
+        padding: 0 9px;
+    }
+
+    .form label input {
+
+        min-height: 40px;
+
+        padding: 8px 7px;
+
+        font-size: 1rem;
+    }
+
+    /* =====================================
+       CORREO Y DOMINIO
+    ===================================== */
+
+    .form .correo-control {
+
+        width: 100%;
+
+        min-height: 44px;
+
+        margin-bottom: 0;
+
+        padding-left: 8px;
+    }
+
+    .form .correo-control .correo-local {
+
+        min-width: 0;
+
+        font-size: 1rem;
+
+        padding: 8px 6px;
+    }
+
+    .form .correo-control .dominio-correo {
+
+        flex: 0 0 112px;
+
+        width: 112px;
+
+        max-width: 42%;
+
+        height: 40px;
+
+        min-height: 40px;
+
+        padding: 0 3px;
+
+        font-size: .78rem;
+    }
+
+    /* =====================================
+       CONTRASEÑAS
+    ===================================== */
+
+    .password-control {
+
+        width: 100%;
+
+        margin-bottom: 0;
+    }
+
+    .password-control label {
+
+        min-height: 44px;
+
+        padding-right: 42px;
+    }
+
+    .toggle-password {
+
+        right: 7px;
+    }
+
+    /* Requisitos de contraseña */
+    .requisitos-contrasena {
+
+        height: auto;
+
+        min-height: 3.8rem;
+
+        padding: 2px 0;
+
+        margin: .15rem 0;
+
+        align-content: flex-start;
+
+        align-items: center;
+
+        gap: 3px 9px;
+
+        overflow: visible;
+    }
+
+    .requisitos-contrasena span {
+
+        white-space: normal;
+
+        font-size: 1rem;
+
+        line-height: 1.3;
+    }
+
+    /* =====================================
+       MENSAJES
+    ===================================== */
+
+    .error-campo:not(.requisitos-contrasena),
+    .mensaje-correo {
+
+        height: auto;
+
+        min-height: 1.5rem;
+
+        margin: .1rem 0 .2rem;
+
+        font-size: .95rem;
+
+        line-height: 1.4;
+
+        overflow-wrap: anywhere;
+    }
+
+    #errorContrasenaServidor {
+        min-height: 0;
+        margin: 0;
+    }
+
+    #errorContrasenaServidor.visible {
+        min-height: 1.5rem;
+        margin: .2rem 0;
+    }
+
+    .form-message {
+
+        height: auto;
+
+        min-height: 1.5rem;
+
+        font-size: 1rem;
+
+        line-height: 1.4;
+
+        white-space: normal;
+    }
+
+    /* =====================================
+       BOTONES PRINCIPALES
+    ===================================== */
+
+    .form input[type="submit"] {
+
+        display: block;
+
+        width: auto;
+        max-width: 100%;
+
+        min-height: 44px;
+
+        margin: 10px auto 4px;
+
+        padding: 10px 24px;
+
+        font-size: 1rem;
+    }
+
+}
+
+/* =====================================
+   AJUSTES PARA TELÉFONOS MUY ESTRECHOS
+===================================== */
+
+@media screen and (max-width: 380px) {
+
+    body {
+        padding: 8px;
+    }
+
+    .form-information-childs {
+        padding: 12px 14px 16px;
+    }
+
+    .form .correo-control .dominio-correo {
+        flex-basis: 104px;
+        width: 104px;
+    }
+
+}
+
+/* =====================================
+   EVITAR QUE EL FORMULARIO OCULTO
+   OCUPE ESPACIO EN LA CUADRÍCULA
+===================================== */
+
+@media screen and (min-width: 581px) {
+
+    .container-form.hide {
+        position: absolute;
+    }
+
+}
+
+
+/* ==========================================
+   OPTIMIZACIÓN DE ESCRITORIO
+   PANTALLAS CON ALTURA LIMITADA
+========================================== */
+
+@media screen and (min-width: 581px) and (max-height: 850px) {
+
+    /* TARJETAS PRINCIPALES */
+
+    .container-form,
+    .container-form.register,
+    .container-form.login {
+
+        width: min(900px, calc(100vw - 32px));
+
+        height: auto;
+        min-height: 0;
+
+    }
+
+    /* PANEL TRANSPARENTE */
+
+    .form-information {
+
+        padding: 8px 0;
+
+    }
+
+    /* CONTENIDO DEL FORMULARIO */
+
+    .form-information-childs {
+
+        width: 100%;
+        max-width: 650px;
+
+        padding: 10px 28px 12px;
+
+    }
+
+    /* TÍTULO PRINCIPAL */
+
+    .form-information-childs h2 {
+
+        font-size: 1.8rem;
+
+        line-height: 1.2;
+
+        margin-bottom: 3px;
+
+    }
+
+    /* TEXTO SECUNDARIO */
+
+    .form-information-childs > p:not(.form-message) {
+
+        font-size: 1rem;
+
+        line-height: 1.35;
+
+        margin: 4px 0 7px;
+
+    }
+
+    /* FORMULARIO */
+
+    .form {
+
+        width: 100%;
+
+        margin: 8px 0 0;
+
+    }
+
+    /* SEPARACIÓN ENTRE CAMPOS */
+
+    .campo {
+
+        margin: 0 auto .3rem;
+
+    }
+
+    .campo h4 {
+
+        font-size: 1rem;
+
+        line-height: 1.25;
+
+        margin: 0 0 .15rem;
+
+    }
+
+    /* CAMPOS DE TEXTO */
+
+    .form label {
+
+        min-height: 42px;
+
+        margin-bottom: 0;
+
+    }
+
+    .form label input {
+
+        min-height: 38px;
+
+        padding: 7px;
+
+        font-size: 1rem;
+
+    }
+
+    /* CORREO */
+
+    .form .correo-control {
+
+        min-height: 42px;
+
+        margin-bottom: 0;
+
+    }
+
+    .form .correo-control .dominio-correo {
+
+        height: 38px;
+
+        min-height: 38px;
+
+    }
+
+    /* CONTRASEÑA */
+
+    .password-control {
+
+        margin-bottom: 0;
+
+    }
+
+    /* MENSAJES DE ERROR Y ÉXITO */
+
+    .error-campo:not(.requisitos-contrasena),
+    .mensaje-correo {
+
+        height: auto;
+
+        min-height: 1.2rem;
+
+        margin: .1rem 0 .2rem;
+
+        font-size: 1rem;
+
+        font-weight: 700;
+
+        line-height: 1.2;
+
+    }
+
+    /* REQUISITOS DE CONTRASEÑA */
+
+    .requisitos-contrasena {
+
+        height: 2.3rem;
+
+        min-height: 2.3rem;
+
+        margin: .1rem 0;
+
+        gap: 0 8px;
+
+        align-content: center;
+
+        font-size: 1rem;
+
+        line-height: 1.15rem;
+
+    }
+
+    .requisitos-contrasena span {
+
+        font-size: .95rem;
+
+        line-height: 1.15rem;
+
+    }
+
+    /* ERROR PROCEDENTE DE PHP */
+
+    #errorContrasenaServidor {
+
+        display: none;
+
+        min-height: 0;
+
+        margin: 0;
+
+    }
+
+    #errorContrasenaServidor.visible {
+
+        display: block;
+
+        min-height: 1.2rem;
+
+        margin: .1rem 0 .2rem;
+
+    }
+
+    /* NOTIFICACIÓN DE REGISTRO EXITOSO */
+
+    .form-message {
+
+        height: auto;
+
+        min-height: 1.2rem;
+
+        margin: .2rem 0;
+
+        font-size: 1rem;
+
+        font-weight: 700;
+
+        line-height: 1.2;
+
+    }
+
+    /* BOTONES PRINCIPALES */
+
+    .form input[type="submit"] {
+
+        min-height: 42px;
+
+        margin: 6px auto 2px;
+
+        padding: 9px 23px;
+
+        font-size: 1rem;
+
+    }
+
 }

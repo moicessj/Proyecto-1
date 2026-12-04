@@ -1,34 +1,35 @@
+
 /* =========================================
-   IDENTIDAD VISUAL DEL SISTEMA IVSS
-   PALETA DE COLORES - MODO CLARO
+   SISTEMA DE TEMAS IVSS
+   PALETA INSTITUCIONAL
 ========================================= */
 
 :root {
+    color-scheme: light;
 
-    /* COLORES INSTITUCIONALES */
-
+    /* IDENTIDAD INSTITUCIONAL */
     --color-primario: #183153;
     --color-botones: #244A73;
     --color-secundario: #2B5A8A;
     --color-acento: #2C7A7B;
 
-    /* FONDOS Y SUPERFICIES */
-
+    /* FONDOS */
     --color-fondo: #F4F7FB;
     --color-superficie: #FFFFFF;
+    --color-superficie-secundaria: #F1F6FC;
+    --color-hover-superficie: #F0F4F8;
 
     /* TEXTOS */
-
     --color-texto: #1E293B;
     --color-texto-secundario: #526174;
+    --color-texto-encabezado: #183153;
 
     /* BORDES Y SOMBRAS */
-
     --color-borde: #D8E1EC;
+    --color-foco: #2B5A8A;
     --sombra-tarjeta: 0 0.2rem 0.6rem rgba(15, 23, 42, 0.08);
 
-    /* ESTADOS DE LOS REPORTES */
-
+    /* ESTADOS */
     --color-pendiente: #1D4ED8;
     --fondo-pendiente: #EAF1FF;
 
@@ -41,14 +42,55 @@
     --color-rechazado: #B42318;
     --fondo-rechazado: #FDECEC;
 
-    /* REDONDEADO Y ANIMACIONES */
-
+    /* ANIMACIONES */
     --radio-tarjeta: 0.75rem;
     --radio-control: 0.5rem;
-
-    --transicion: 180ms ease;
-
+    --transicion: 220ms ease;
 }
+
+/* =========================================
+   TEMA OSCURO
+========================================= */
+
+html[data-tema="oscuro"] {
+    color-scheme: dark;
+
+    /* IDENTIDAD INSTITUCIONAL */
+    --color-primario: #183153;
+    --color-botones: #356C9B;
+    --color-secundario: #79A9D4;
+    --color-acento: #63C6BE;
+
+    /* FONDOS */
+    --color-fondo: #0D1726;
+    --color-superficie: #152338;
+    --color-superficie-secundaria: #1C2C43;
+    --color-hover-superficie: #24374F;
+
+    /* TEXTOS */
+    --color-texto: #EAF1FA;
+    --color-texto-secundario: #B7C4D6;
+    --color-texto-encabezado: #DCE8F5;
+
+    /* BORDES Y SOMBRAS */
+    --color-borde: #334861;
+    --color-foco: #A9C8FF;
+    --sombra-tarjeta: 0 0.3rem 1rem rgba(0, 0, 0, 0.28);
+
+    /* ESTADOS */
+    --color-pendiente: #A9C8FF;
+    --fondo-pendiente: #1E355A;
+
+    --color-proceso: #FFD38A;
+    --fondo-proceso: #4A351D;
+
+    --color-resuelto: #91D5AA;
+    --fondo-resuelto: #183C2C;
+
+    --color-rechazado: #FFAAA5;
+    --fondo-rechazado: #4B2528;
+}
+
 /* Configuración general */
 
 * {
@@ -60,8 +102,12 @@
 /* Cuerpo de la página */
 body {
     font-family: Arial, sans-serif;
-    background-color: #f4f6f9;
-    color: #333;
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+
+    transition:
+        background-color var(--transicion),
+        color var(--transicion);
 }
 
 /* Encabezado */
@@ -82,19 +128,31 @@ main {
 
 /* Sección de bienvenida */
 
+
+/* SECCIONES GENERALES */
+
 section {
-    background-color: white;
+    background-color: var(--color-superficie);
+    color: var(--color-texto);
+
     padding: 2rem;
     border-radius: 0.75rem;
-    box-shadow: 0 0.2rem 0.6rem rgba(0, 0, 0, 0.08);
+
+    box-shadow: var(--sombra-tarjeta);
+
+    transition:
+        background-color var(--transicion),
+        color var(--transicion),
+        border-color var(--transicion);
 }
 
-/* Título */
+/* TÍTULOS GENERALES */
 
 section h2 {
     margin-bottom: 1rem;
-    color: #243b55;
+    color: var(--color-texto-encabezado);
 }
+
 
 /* Párrafo */
 
@@ -455,6 +513,7 @@ header.barra-superior {
 
 }
 
+
 header.barra-superior .barra-contenido {
 
     width: 100%;
@@ -463,15 +522,56 @@ header.barra-superior .barra-contenido {
 
     margin: 0 auto;
 
-    display: flex !important;
+    /* Distribución en tres columnas */
+    display: grid !important;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        auto
+        minmax(0, 1fr);
 
     align-items: center;
-
-    justify-content: space-between;
 
     gap: 1.5rem;
 
 }
+
+
+
+/* LOGOTIPO A LA IZQUIERDA */
+
+header.barra-superior .marca-institucional {
+    justify-self: start;
+
+    flex: 0 0 auto;
+
+    width: fit-content;
+
+    max-width: 100%;
+}
+
+
+/* NAVEGACIÓN CENTRADA */
+
+header.barra-superior .navegacion-principal {
+    justify-self: center;
+
+    width: max-content;
+
+    margin: 0;
+}
+
+
+/* PERFIL A LA DERECHA */
+
+header.barra-superior .acciones-nav {
+    justify-self: end;
+
+    width: auto;
+
+    flex: 0 0 auto;
+}
+
 
 
 /* CORREGIR TAMAÑO DEL LOGO */
@@ -495,6 +595,9 @@ header.barra-superior .marca-logo {
 
 /* MANTENER ALINEACIÓN DE LA MARCA */
 
+
+/* MANTENER ALINEACIÓN DE LA MARCA */
+
 header.barra-superior .marca-institucional {
 
     display: flex !important;
@@ -503,9 +606,15 @@ header.barra-superior .marca-institucional {
 
     gap: 0.75rem;
 
-   flex: 1;
+    /* Evitar que el enlace ocupe espacios innecesarios */
+    flex: 0 0 auto;
+
+    width: fit-content;
+
+    max-width: 100%;
 
 }
+
 
 
 /* AJUSTE PARA MÓVILES */
@@ -554,13 +663,9 @@ header.barra-superior .marca-institucional {
 /* TÍTULO DE BIENVENIDA */
 
 .seccion-bienvenida h2 {
-
-    color: var(--color-primario);
-
+    color: var(--color-texto-encabezado);
     font-size: 1.8rem;
-
     margin-bottom: 0.75rem;
-
 }
 
 
@@ -611,7 +716,8 @@ header.barra-superior .marca-institucional {
 
     border-radius: 50%;
 
-    background-color: #E5F3F1;
+    background-color: var(--color-superficie-secundaria);
+    color: var(--color-acento);
 
 }
 
@@ -722,15 +828,15 @@ header.barra-superior .marca-institucional {
 }
 
 .tarjeta-pendientes {
-    border-top-color: #1D4ED8;
+    border-top-color: var(--color-pendiente);
 }
 
 .tarjeta-proceso {
-    border-top-color: #D18A16;
+    border-top-color: var(--color-proceso);
 }
 
 .tarjeta-resueltos {
-    border-top-color: #23845A;
+    border-top-color: var(--color-resuelto);
 }
 
 /* Iconos */
@@ -743,25 +849,25 @@ header.barra-superior .marca-institucional {
     width: 2.8rem;
     height: 2.8rem;
     border-radius: 0.75rem;
-    background: var(--color-fondo);
-    color: var(--color-primario);
+    background: var(--color-superficie-secundaria);
+    color: var(--color-texto-encabezado);
     font-size: 1.5rem;
     font-weight: 700;
 }
 
 .tarjeta-pendientes .estadistica-icono {
-    background: #EAF1FF;
-    color: #1D4ED8;
+    background: var(--fondo-pendiente);
+    color: var(--color-pendiente);
 }
 
 .tarjeta-proceso .estadistica-icono {
-    background: #FFF3DC;
-    color: #8A5200;
+    background: var(--fondo-proceso);
+    color: var(--color-proceso);
 }
 
 .tarjeta-resueltos .estadistica-icono {
-    background: #E8F5EC;
-    color: #176B45;
+    background: var(--fondo-resuelto);
+    color: var(--color-resuelto);
 }
 
 /* Contenido */
@@ -905,7 +1011,7 @@ header.barra-superior .marca-institucional {
 .grupo-campo input:focus-visible,
 .grupo-campo select:focus-visible,
 .grupo-campo textarea:focus-visible {
-    outline: 2px solid var(--color-secundario);
+    outline: 2px solid var(--color-foco);
     outline-offset: 2px;
     border-color: var(--color-secundario);
 }
@@ -1381,11 +1487,11 @@ header.barra-superior .marca-institucional {
 .campo-actualizacion select:focus-visible,
 .campo-actualizacion textarea:focus-visible {
 
-    outline: 2px solid var(--color-secundario);
+    outline: 2px solid var(--color-foco);
 
     outline-offset: 2px;
 
-    border-color: var(--color-secundario);
+    border-color: var(--color-foco);
 
 }
 
@@ -1433,7 +1539,7 @@ header.barra-superior .marca-institucional {
 
 .boton-guardar-cambios:focus-visible {
 
-    outline: 2px solid var(--color-secundario);
+    outline: 2px solid var(--color-foco);
 
     outline-offset: 3px;
 
@@ -1986,7 +2092,7 @@ header.barra-superior .marca-institucional {
 }
 
 .nombre-cuenta {
-    color: var(--color-primario);
+    color: var(--color-texto-encabezado);
 
     font-size: 1.05rem;
     font-weight: 700;
@@ -2008,7 +2114,7 @@ header.barra-superior .marca-institucional {
     padding: 0.3rem 0.65rem;
 
     color: var(--color-botones);
-    background-color: #EAF1F8;
+background-color: var(--color-superficie-secundaria);
 
     border-radius: 1rem;
 
@@ -2942,6 +3048,81 @@ header.barra-superior .marca-institucional {
 
 }
 
+/* =========================================
+   FILTROS - MODO OSCURO
+========================================= */
+
+html[data-tema="oscuro"] #listado-reportes .filtros-reportes {
+    background: linear-gradient(
+        135deg,
+        #152338,
+        #1C2C43
+    );
+
+    border-color: var(--color-borde);
+}
+
+/* Etiquetas */
+
+html[data-tema="oscuro"] #listado-reportes .campo-filtro label {
+    color: var(--color-texto);
+}
+
+/* Selector */
+
+html[data-tema="oscuro"] #listado-reportes .campo-filtro select {
+    color: var(--color-texto);
+    background-color: var(--color-superficie-secundaria);
+    border-color: var(--color-borde);
+}
+
+/* Opciones del selector */
+
+html[data-tema="oscuro"] #listado-reportes .campo-filtro select option {
+    color: var(--color-texto);
+    background-color: var(--color-superficie);
+}
+
+/* Foco */
+
+html[data-tema="oscuro"] #listado-reportes .campo-filtro select:focus-visible {
+    outline: 2px solid var(--color-foco);
+    outline-offset: 2px;
+    border-color: var(--color-foco);
+    box-shadow: none;
+}
+
+/* Botón filtrar */
+
+html[data-tema="oscuro"] #listado-reportes .boton-filtrar {
+    background: linear-gradient(
+        135deg,
+        #244A73,
+        #356C9B
+    );
+}
+
+/* Botón limpiar */
+
+html[data-tema="oscuro"] #listado-reportes .boton-limpiar {
+    color: #FFAAA5;
+    background-color: #4B2528;
+    border-color: #A95B5B;
+}
+
+html[data-tema="oscuro"] #listado-reportes .boton-limpiar:hover {
+    background-color: #5A3034;
+    border-color: #FFAAA5;
+}
+
+/* Foco de los botones */
+
+html[data-tema="oscuro"] #listado-reportes .filtros-reportes button:focus-visible,
+html[data-tema="oscuro"] #listado-reportes .filtros-reportes a:focus-visible {
+    outline: 2px solid var(--color-foco);
+    outline-offset: 3px;
+}
+
 
 /* GRUPO DEL FILTRO */
 
@@ -3173,11 +3354,22 @@ header.barra-superior .marca-institucional {
         gap: 0.75rem;
     }
 
-    header.barra-superior .marca-institucional {
-        grid-column: 1;
-        min-width: 0;
-        gap: 0.55rem;
-    }
+    
+header.barra-superior .marca-institucional {
+    grid-column: 1;
+
+    min-width: 0;
+
+    gap: 0.55rem;
+
+    /* Evitar que el enlace se estire en la cuadrícula */
+    justify-self: start;
+
+    width: fit-content;
+
+    max-width: 100%;
+}
+
 
     header.barra-superior .marca-texto {
         min-width: 0;
@@ -3489,4 +3681,965 @@ header.barra-superior .marca-institucional {
         padding: 0.65rem !important;
     }
 
+}
+
+
+/* =========================================
+   DISTRIBUCIÓN DE LA BARRA - DETALLE
+========================================= */
+
+header.barra-superior.barra-detalle .barra-contenido {
+
+    /* Solo necesitamos dos columnas */
+    grid-template-columns: minmax(0, 1fr) auto;
+
+}
+
+/* Botón volver y perfil a la derecha */
+
+header.barra-superior.barra-detalle .acciones-nav {
+
+    grid-column: 2;
+
+    justify-self: end;
+
+}
+
+
+/* =========================================
+   DATATABLES - MODO OSCURO IVSS
+========================================= */
+
+/* CONTENEDOR Y TEXTO */
+
+html[data-tema="oscuro"] #listado-reportes .dataTables_wrapper {
+    color: var(--color-texto);
+}
+
+
+/* BUSCADOR Y SELECTOR DE REGISTROS */
+
+html[data-tema="oscuro"] #listado-reportes .dataTables_length,
+html[data-tema="oscuro"] #listado-reportes .dataTables_filter {
+    color: var(--color-texto-secundario);
+}
+
+html[data-tema="oscuro"] #listado-reportes .dataTables_length select,
+html[data-tema="oscuro"] #listado-reportes .dataTables_filter input {
+    color: var(--color-texto);
+    background-color: var(--color-superficie-secundaria);
+    border: 1px solid var(--color-borde);
+}
+
+html[data-tema="oscuro"] #listado-reportes .dataTables_filter input::placeholder {
+    color: var(--color-texto-secundario);
+}
+
+html[data-tema="oscuro"] #listado-reportes .dataTables_length select:focus-visible,
+html[data-tema="oscuro"] #listado-reportes .dataTables_filter input:focus-visible {
+    outline: 2px solid var(--color-foco);
+    outline-offset: 2px;
+    border-color: var(--color-foco);
+}
+
+
+/* FILAS DE LA TABLA */
+
+html[data-tema="oscuro"] #tabla-reportes.dataTable tbody td {
+    color: var(--color-texto);
+    background-color: transparent !important;
+    border-bottom-color: var(--color-borde);
+}
+
+/* Filas alternas */
+
+html[data-tema="oscuro"] #tabla-reportes.dataTable.stripe tbody tr.odd,
+html[data-tema="oscuro"] #tabla-reportes.dataTable.display tbody tr.odd {
+    background-color: var(--color-superficie-secundaria) !important;
+}
+
+html[data-tema="oscuro"] #tabla-reportes.dataTable.stripe tbody tr.even,
+html[data-tema="oscuro"] #tabla-reportes.dataTable.display tbody tr.even {
+    background-color: var(--color-superficie) !important;
+}
+
+/* Efecto al pasar el cursor */
+
+html[data-tema="oscuro"] #tabla-reportes.dataTable tbody tr:hover > td {
+    background-color: var(--color-hover-superficie) !important;
+}
+
+
+/* ETIQUETAS DE ESTADO */
+
+html[data-tema="oscuro"] #tabla-reportes .estado-pendiente {
+    color: var(--color-pendiente);
+    background-color: var(--fondo-pendiente);
+    border-color: var(--color-pendiente);
+}
+
+html[data-tema="oscuro"] #tabla-reportes .estado-proceso {
+    color: var(--color-proceso);
+    background-color: var(--fondo-proceso);
+    border-color: var(--color-proceso);
+}
+
+html[data-tema="oscuro"] #tabla-reportes .estado-resuelto {
+    color: var(--color-resuelto);
+    background-color: var(--fondo-resuelto);
+    border-color: var(--color-resuelto);
+}
+
+
+/* ETIQUETAS DE PRIORIDAD */
+
+html[data-tema="oscuro"] #tabla-reportes .prioridad-alta {
+    color: var(--color-rechazado);
+    background-color: var(--fondo-rechazado);
+    border-color: var(--color-rechazado);
+}
+
+html[data-tema="oscuro"] #tabla-reportes .prioridad-media {
+    color: var(--color-proceso);
+    background-color: var(--fondo-proceso);
+    border-color: var(--color-proceso);
+}
+
+html[data-tema="oscuro"] #tabla-reportes .prioridad-baja {
+    color: var(--color-resuelto);
+    background-color: var(--fondo-resuelto);
+    border-color: var(--color-resuelto);
+}
+
+
+/* INFORMACIÓN Y RESULTADOS */
+
+html[data-tema="oscuro"] #listado-reportes .dataTables_info,
+html[data-tema="oscuro"] #listado-reportes .dataTables_processing {
+    color: var(--color-texto-secundario) !important;
+    background-color: var(--color-superficie);
+}
+
+
+/* PAGINACIÓN */
+
+html[data-tema="oscuro"] #listado-reportes .dataTables_wrapper
+.dataTables_paginate .paginate_button {
+    color: var(--color-texto) !important;
+    background: var(--color-superficie-secundaria) !important;
+    border: 1px solid var(--color-borde) !important;
+    box-shadow: none !important;
+}
+
+html[data-tema="oscuro"] #listado-reportes .dataTables_wrapper
+.dataTables_paginate .paginate_button.current,
+html[data-tema="oscuro"] #listado-reportes .dataTables_wrapper
+.dataTables_paginate .paginate_button.current:hover {
+    color: #FFFFFF !important;
+
+    background: linear-gradient(
+        135deg,
+        #244A73,
+        #356C9B
+    ) !important;
+
+    border-color: #79A9D4 !important;
+}
+
+html[data-tema="oscuro"] #listado-reportes .dataTables_wrapper
+.dataTables_paginate .paginate_button:not(.current):not(.disabled):hover {
+    color: #FFFFFF !important;
+    background: var(--color-botones) !important;
+    border-color: var(--color-secundario) !important;
+}
+
+html[data-tema="oscuro"] #listado-reportes .dataTables_wrapper
+.dataTables_paginate .paginate_button.disabled {
+    color: #8393A8 !important;
+    background: var(--color-superficie) !important;
+    border-color: var(--color-borde) !important;
+    cursor: not-allowed;
+}
+
+
+/* ACCESIBILIDAD DE DATATABLES */
+
+html[data-tema="oscuro"] #listado-reportes .dataTables_paginate a:focus-visible {
+    outline: 2px solid var(--color-foco) !important;
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   DATATABLES MÓVIL - MODO OSCURO
+========================================= */
+
+@media screen and (max-width: 48rem) {
+
+    html[data-tema="oscuro"]
+    #listado-reportes .dataTables_scrollHeadInner
+    > table > thead > tr > th {
+
+        color: var(--color-texto);
+        background: var(--color-superficie-secundaria) !important;
+        border-color: var(--color-borde) !important;
+    }
+
+    /* Tarjetas individuales */
+
+    html[data-tema="oscuro"]
+    #listado-reportes .dataTables_scrollBody
+    > table > tbody > tr {
+
+        background: var(--color-superficie) !important;
+        border-color: var(--color-borde);
+        box-shadow: var(--sombra-tarjeta);
+    }
+
+    /* Contenido de las tarjetas */
+
+    html[data-tema="oscuro"]
+    #listado-reportes .dataTables_scrollBody
+    > table > tbody > tr > td {
+
+        color: var(--color-texto);
+        border-bottom-color: var(--color-borde) !important;
+    }
+
+    /* Primera fila */
+
+    html[data-tema="oscuro"]
+    #listado-reportes .dataTables_scrollBody
+    > table > tbody > tr > td:first-child {
+
+        background: var(--color-superficie-secundaria) !important;
+    }
+
+    /* Hover */
+
+    html[data-tema="oscuro"]
+    #listado-reportes .dataTables_scrollBody
+    > table > tbody > tr:hover > td:first-child {
+
+        background: var(--color-hover-superficie) !important;
+    }
+
+}
+
+
+/* =========================================
+   MENÚ DE USUARIO - MODO OSCURO
+   SISTEMA IVSS
+========================================= */
+
+/* VENTANA DEL MENÚ */
+
+html[data-tema="oscuro"] .contenido-menu-usuario {
+
+    background-color: var(--color-superficie);
+
+    border-color: var(--color-borde);
+
+    color: var(--color-texto);
+
+    box-shadow: var(--sombra-tarjeta);
+
+}
+
+
+/* INFORMACIÓN DE LA CUENTA */
+
+html[data-tema="oscuro"] .nombre-cuenta {
+
+    color: var(--color-texto-encabezado);
+
+}
+
+html[data-tema="oscuro"] .etiqueta-cuenta,
+html[data-tema="oscuro"] .correo-cuenta {
+
+    color: var(--color-texto-secundario);
+
+}
+
+
+/* DISTINTIVO DEL ROL */
+
+html[data-tema="oscuro"] .rol-cuenta {
+
+    color: #C6DEFA;
+
+    background-color: #24374F;
+
+}
+
+
+/* SEPARADORES */
+
+html[data-tema="oscuro"] .separador-menu {
+
+    background-color: var(--color-borde);
+
+}
+
+
+/* OPCIONES DEL MENÚ */
+
+html[data-tema="oscuro"] .opcion-menu {
+
+    color: var(--color-texto);
+
+    background-color: transparent;
+
+    transition:
+        background-color var(--transicion),
+        color var(--transicion);
+
+}
+
+
+/* EFECTO AL PASAR EL CURSOR */
+
+html[data-tema="oscuro"] .opcion-menu:hover {
+
+    background-color: var(--color-hover-superficie);
+
+}
+
+
+/* ICONOS */
+
+html[data-tema="oscuro"] .contenido-menu-usuario .icono-opcion {
+
+    color: var(--color-acento);
+
+}
+
+
+/* BOTÓN DE CAMBIO DE TEMA */
+
+[data-theme-toggle] .icono-opcion {
+
+    font-size: 1.3rem;
+
+    transition: transform var(--transicion),
+                color var(--transicion);
+
+}
+
+/* Sol en modo oscuro */
+
+html[data-tema="oscuro"] [data-theme-toggle] .icono-opcion {
+
+    color: #FFD166;
+
+    transform: rotate(30deg);
+
+}
+
+
+/* FOCO DEL TECLADO */
+
+html[data-tema="oscuro"] .opcion-menu:focus-visible {
+
+    outline: 2px solid var(--color-foco);
+
+    outline-offset: 3px;
+
+}
+
+
+/* CERRAR SESIÓN */
+
+html[data-tema="oscuro"] .opcion-cerrar {
+
+    color: #FFAAA5;
+
+}
+
+html[data-tema="oscuro"] .opcion-cerrar .icono-opcion {
+
+    color: #FFAAA5;
+
+}
+
+html[data-tema="oscuro"] .opcion-cerrar:hover {
+
+    color: #FFFFFF;
+
+    background-color: #5A3034;
+
+}
+
+html[data-tema="oscuro"] .opcion-cerrar:hover .icono-opcion {
+
+    color: #FFFFFF;
+
+}
+
+/* =========================================
+   AVISO DE CONSULTA DEL SOLICITANTE
+========================================= */
+
+.aviso-consulta {
+
+    background-color: var(--color-superficie-secundaria);
+
+    color: var(--color-texto);
+
+    border: 1px solid var(--color-borde);
+
+    padding: 1.5rem;
+
+    margin-bottom: 2rem;
+
+    border-radius: var(--radio-tarjeta);
+
+    box-shadow: var(--sombra-tarjeta);
+
+}
+
+.aviso-consulta h3 {
+
+    color: var(--color-texto-encabezado);
+
+    margin-bottom: 0.75rem;
+
+    font-size: 1.2rem;
+
+}
+
+.aviso-consulta p {
+
+    color: var(--color-texto-secundario);
+
+    line-height: 1.6;
+
+}
+
+
+/* =========================================
+   MENSAJES DE ERROR DEL FORMULARIO
+========================================= */
+
+.mensaje-error-reporte {
+
+    padding: 0.8rem;
+
+    margin-bottom: 1rem;
+
+    border-left: 4px solid var(--color-rechazado);
+
+    border-radius: var(--radio-control);
+
+    color: var(--color-rechazado);
+
+    background-color: var(--fondo-rechazado);
+
+    font-weight: 600;
+
+}
+
+
+/* =========================================
+   SWEETALERT2 - DISEÑO INSTITUCIONAL IVSS
+========================================= */
+
+/* VENTANA */
+
+.swal2-popup.alerta-ivss {
+
+    background-color: var(--color-superficie) !important;
+
+    color: var(--color-texto) !important;
+
+    border: 1px solid var(--color-borde);
+
+    border-radius: 1rem;
+
+    box-shadow: var(--sombra-tarjeta);
+
+}
+
+
+/* TÍTULO */
+
+.swal2-popup.alerta-ivss .swal2-title {
+
+    color: var(--color-texto-encabezado) !important;
+
+}
+
+
+/* MENSAJE */
+
+.swal2-popup.alerta-ivss .swal2-html-container {
+
+    color: var(--color-texto-secundario) !important;
+
+}
+
+
+/* BOTÓN ACEPTAR */
+
+.swal2-popup.alerta-ivss .alerta-ivss-boton {
+
+    padding: 0.75rem 1.4rem;
+
+    color: #FFFFFF !important;
+
+    background-color: var(--color-botones) !important;
+
+    border: none;
+
+    border-radius: var(--radio-control);
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: background-color var(--transicion);
+
+}
+
+
+/* EFECTO HOVER */
+
+.swal2-popup.alerta-ivss .alerta-ivss-boton:hover {
+
+    filter: brightness(1.12);
+
+}
+
+
+/* FOCO DE TECLADO */
+
+.swal2-popup.alerta-ivss .alerta-ivss-boton:focus-visible {
+
+    outline: 2px solid var(--color-foco);
+
+    outline-offset: 3px;
+
+}
+
+
+/* =========================================
+   TRANSICIONES DEL SISTEMA IVSS
+========================================= */
+
+body,
+.seccion-bienvenida,
+.panel-estadisticas,
+.detalle-reporte,
+.detalle-dato,
+.detalle-descripcion,
+.panel-actualizacion,
+.asignacion-tecnico,
+.panel-historial,
+.contenido-observacion,
+.historial-vacio,
+.contenido-menu-usuario,
+.modal-reporte,
+.tabla-reportes-contenedor,
+.filtros-reportes,
+.aviso-consulta,
+.mensaje-error-reporte {
+
+    transition:
+        background-color var(--transicion),
+        color var(--transicion),
+        border-color var(--transicion),
+        box-shadow var(--transicion);
+
+}
+
+/* TARJETAS DE ESTADÍSTICAS */
+
+.tarjeta-estadistica {
+
+    transition:
+        background-color var(--transicion),
+        color var(--transicion),
+        border-color var(--transicion),
+        box-shadow 180ms ease,
+        transform 180ms ease;
+
+}
+
+/* CAMPOS DE FORMULARIO */
+
+.grupo-campo input,
+.grupo-campo select,
+.grupo-campo textarea,
+.campo-actualizacion select,
+.campo-actualizacion textarea {
+
+    transition:
+        background-color var(--transicion),
+        color var(--transicion),
+        border-color var(--transicion);
+
+}
+
+
+/* =========================================
+   ACCESIBILIDAD - MOVIMIENTO REDUCIDO
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+
+        scroll-behavior: auto !important;
+
+        animation-duration: 0.01ms !important;
+
+        animation-iteration-count: 1 !important;
+
+        transition-duration: 0.01ms !important;
+
+    }
+
+}
+
+/* =========================================
+   PANEL DE ESTADÍSTICAS
+========================================= */
+
+.panel-estadisticas {
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: 14px;
+    color: var(--color-texto);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.panel-estadisticas h3 {
+    margin: 0 0 1rem;
+    color: var(--color-texto-encabezado);
+    font-size: 1.25rem;
+}
+
+.rejilla-estadisticas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1rem;
+}
+
+.tarjeta-estadistica {
+    padding: 1.25rem;
+    background: var(--color-superficie-secundaria);
+    border: 1px solid var(--color-borde);
+    border-left: 4px solid var(--color-botones);
+    border-radius: 10px;
+    transition: background-color 0.3s ease,
+                border-color 0.3s ease,
+                transform 0.2s ease;
+}
+
+.tarjeta-estadistica:hover {
+    transform: translateY(-3px);
+}
+
+.etiqueta-estadistica {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--color-texto-secundario);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.valor-estadistica {
+    display: block;
+    color: var(--color-texto-encabezado);
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+/* Colores identificativos de cada estado */
+
+.tarjeta-total {
+    border-left-color: #243b55;
+}
+
+.tarjeta-pendientes {
+    border-left-color: #b71c1c;
+}
+
+.tarjeta-proceso {
+    border-left-color: #e65100;
+}
+
+.tarjeta-resueltos {
+    border-left-color: #1b5e20;
+}
+
+/* Adaptación al modo oscuro */
+
+html[data-tema="oscuro"] .tarjeta-total {
+    border-left-color: #a9c8ff;
+}
+
+html[data-tema="oscuro"] .tarjeta-pendientes {
+    border-left-color: #ffaaa5;
+}
+
+html[data-tema="oscuro"] .tarjeta-proceso {
+    border-left-color: #ffd38a;
+}
+
+html[data-tema="oscuro"] .tarjeta-resueltos {
+    border-left-color: #91d5aa;
+}
+
+/* =========================================
+   MODAL DE REGISTRO DE REPORTES
+========================================= */
+
+/* Ventana modal */
+
+.modal-reporte {
+    background: var(--color-superficie);
+    color: var(--color-texto);
+    border: 1px solid var(--color-borde);
+}
+
+/* Fondo detrás de la ventana */
+
+.modal-reporte::backdrop {
+    background: rgba(8, 18, 32, 0.65);
+    backdrop-filter: blur(2px);
+}
+
+/* Contenido interno */
+
+.contenido-modal-reporte {
+    background: var(--color-superficie);
+    color: var(--color-texto);
+}
+
+/* Encabezado */
+
+.encabezado-formulario h3 {
+    color: var(--color-texto-encabezado);
+}
+
+.encabezado-formulario p {
+    color: var(--color-texto-secundario);
+}
+
+/* Etiquetas de los campos */
+
+.formulario-reporte .grupo-campo label {
+    color: var(--color-texto);
+}
+
+/* Campos de texto, listas y descripción */
+
+.formulario-reporte input,
+.formulario-reporte select,
+.formulario-reporte textarea {
+    background: var(--color-superficie-secundaria);
+    color: var(--color-texto);
+    border: 1px solid var(--color-borde);
+}
+
+/* Texto de los campos */
+
+.formulario-reporte input::placeholder,
+.formulario-reporte textarea::placeholder {
+    color: var(--color-texto-secundario);
+}
+
+/* Opciones de las listas */
+
+.formulario-reporte select option {
+    background: var(--color-superficie);
+    color: var(--color-texto);
+}
+
+/* Efecto al seleccionar un campo */
+
+.formulario-reporte input:focus,
+.formulario-reporte select:focus,
+.formulario-reporte textarea:focus {
+    outline: 2px solid var(--color-foco);
+    outline-offset: 2px;
+}
+
+/* Botón para enviar */
+
+.boton-enviar-reporte {
+    background: var(--color-botones);
+    color: #FFFFFF;
+    border: none;
+}
+
+/* Botón para cerrar */
+
+.boton-cerrar-modal {
+    color: var(--color-texto);
+}
+/* =========================================
+   INTERACCIONES DEL MODAL DE REPORTES
+========================================= */
+
+/* Transición de los campos */
+
+.formulario-reporte input,
+.formulario-reporte select,
+.formulario-reporte textarea {
+    transition: border-color 0.25s ease,
+                background-color 0.25s ease,
+                box-shadow 0.25s ease;
+}
+
+/* Al pasar el cursor sobre los campos */
+
+.formulario-reporte input:hover,
+.formulario-reporte select:hover,
+.formulario-reporte textarea:hover {
+    border-color: var(--color-secundario);
+}
+
+/* Botón enviar */
+
+.boton-enviar-reporte {
+    cursor: pointer;
+    transition: background-color 0.25s ease,
+                transform 0.2s ease,
+                box-shadow 0.25s ease;
+}
+
+.boton-enviar-reporte:hover {
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.boton-enviar-reporte:active {
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+/* Botón cerrar */
+
+.boton-cerrar-modal {
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background-color 0.25s ease,
+                color 0.25s ease;
+}
+
+.boton-cerrar-modal:hover {
+    background: var(--color-hover-superficie);
+}
+
+/* Accesibilidad con teclado */
+
+.boton-enviar-reporte:focus-visible,
+.boton-cerrar-modal:focus-visible {
+    outline: 2px solid var(--color-foco);
+    outline-offset: 3px;
+}
+/* =========================================
+   DISEÑO RESPONSIVE DEL MODAL
+========================================= */
+
+/* Tabletas y pantallas medianas */
+
+@media (max-width: 768px) {
+
+    .modal-reporte {
+        width: calc(100% - 2rem);
+        max-width: 600px;
+        max-height: calc(100vh - 2rem);
+        overflow-y: auto;
+        box-sizing: border-box;
+    }
+
+    .contenido-modal-reporte {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .formulario-reporte input,
+    .formulario-reporte select,
+    .formulario-reporte textarea {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+}
+
+/* Teléfonos */
+
+@media (max-width: 480px) {
+
+    .modal-reporte {
+        width: calc(100% - 1rem);
+        max-height: calc(100vh - 1rem);
+        border-radius: 12px;
+    }
+
+    .contenido-modal-reporte {
+        padding: 1rem;
+    }
+
+    .encabezado-modal-reporte {
+        gap: 0.75rem;
+    }
+
+    .encabezado-formulario h3 {
+        font-size: 1.15rem;
+    }
+
+    .encabezado-formulario p {
+        font-size: 0.9rem;
+    }
+
+    .formulario-reporte .grupo-campo {
+        width: 100%;
+    }
+
+    .boton-enviar-reporte {
+        width: 100%;
+    }
+
+}
+/* =========================================
+   TÍTULOS DE LA PÁGINA DE DETALLE
+========================================= */
+
+.detalle-reporte-encabezado h2,
+.detalle-descripcion h3,
+.encabezado-actualizacion h3,
+.encabezado-historial h3,
+.meta-historial strong {
+
+    color: var(--color-texto-encabezado);
+
+}
+/* =========================================
+   DETALLES DE LOS CAMPOS DE ACTUALIZACIÓN
+========================================= */
+
+/* Opciones del selector */
+
+.campo-actualizacion select option {
+    color: var(--color-texto);
+    background-color: var(--color-superficie);
+}
+
+/* Texto indicativo del área de observaciones */
+
+.campo-actualizacion textarea::placeholder {
+    color: var(--color-texto-secundario);
+    opacity: 1;
 }

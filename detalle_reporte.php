@@ -293,11 +293,28 @@ $observaciones = $stmtObsList->fetchAll(PDO::FETCH_ASSOC);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detalle de Reporte #<?php echo htmlspecialchars($reporte['id']); ?></title>
+
+<!-- Recuperar el tema antes de cargar los estilos -->
+<script>
+(function () {
+    try {
+        const temaGuardado = localStorage.getItem("ivss-tema");
+
+        if (temaGuardado === "oscuro") {
+            document.documentElement.setAttribute("data-tema", "oscuro");
+        }
+    } catch (error) {
+        // Si el almacenamiento no está disponible,
+        // se utilizará el modo claro predeterminado.
+    }
+})();
+</script>
+
     <link rel="stylesheet" href="pagina_principal.css/Estilos2.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body>
-    <header class="barra-superior">
+    <header class="barra-superior barra-detalle">
 
     <div class="barra-contenido">
 
@@ -384,16 +401,19 @@ $observaciones = $stmtObsList->fetchAll(PDO::FETCH_ASSOC);
 
         <div class="separador-menu"></div>
 
-        <button type="button" class="opcion-menu">
-            <span class="icono-opcion">☾</span>
-            <span>Modo oscuro</span>
-            <span class="estado-proximamente">Próximamente</span>
-        </button>
+        <button
+    type="button"
+    class="opcion-menu"
+    data-theme-toggle
+    title="Cambiar a modo oscuro">
 
-        <button type="button" class="opcion-menu">
-            <span class="icono-opcion">♧</span>
-            <span>Configurar autenticador</span>
-        </button>
+    <span class="icono-opcion" aria-hidden="true">☾</span>
+
+    <span class="texto-tema">Modo oscuro</span>
+
+</button>
+
+        
 
         <button type="button" class="opcion-menu">
             <span class="icono-opcion">⚿</span>
@@ -455,9 +475,16 @@ title: <?php
 
         text: <?php echo json_encode($mensaje, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT); ?>,
 
-        confirmButtonText: 'Aceptar',
+       confirmButtonText: 'Aceptar',
 
-        confirmButtonColor: '#244A73'
+        buttonsStyling: false,
+
+        customClass: {
+         popup: 'alerta-ivss',
+        title: 'alerta-ivss-titulo',
+        htmlContainer: 'alerta-ivss-texto',
+        confirmButton: 'alerta-ivss-boton'
+}
 
     });
 
@@ -669,9 +696,10 @@ title: <?php
 
 <?php else: ?>
 
-    <section style="background: #fdfdfd; border: 1px solid #ccc; padding: 1.5rem; margin-bottom: 2rem;">
-
-        <h3>Consulta de solicitud</h3>
+    <section
+    class="aviso-consulta"
+    aria-labelledby="titulo-consulta">
+       <h3 id="titulo-consulta">Consulta de solicitud</h3>
 
         <p>
             Estás visualizando tu reporte.

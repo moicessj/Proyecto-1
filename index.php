@@ -534,15 +534,21 @@ $mostrarFormularioLogin = (
                             >
 
                         </label>
-                        <?php if ($erroresRegistro["usuario"] !== ""): ?>
-                            <span class="mensaje-campo error" role="alert">
-                             <?= htmlspecialchars($erroresRegistro["usuario"], ENT_QUOTES, "UTF-8") ?>
-                            </span>
+                        <small
+                             id="errorNombre"
+                             class="error-campo <?= $erroresRegistro["usuario"] !== "" ? "visible" : "" ?>"
+                              role="status"
+                                aria-live="polite">
 
-                        <?php endif; ?>
-                        <small id="errorNombre" class="error-campo">
-                         Escribe tu nombre completo.
-                          </small>
+                                <?= htmlspecialchars(
+                                    $erroresRegistro["usuario"] !== ""
+                                         ? $erroresRegistro["usuario"]
+                                        : "Escribe tu nombre completo.",
+                                    ENT_QUOTES,
+                                    "UTF-8"
+                                ) ?>
+
+                            </small>
 
                     </div>
 
@@ -588,21 +594,23 @@ $mostrarFormularioLogin = (
     </select>
 
 </div>
-<small id="errorCorreo" class="error-campo">
-    Escribe tu correo electrónico.
-</small>
+
                         
 
-                        <?php if ($erroresRegistro["correo"] !== ""): ?>
-
-                           <span class="mensaje-campo error" role="alert">
-                      <?= htmlspecialchars($erroresRegistro["correo"], ENT_QUOTES, "UTF-8") ?>
-                         </span>
-
-                        <?php endif; ?>
-
                         <!-- Aquí aparecerá el mensaje de validación -->
-                        <span id="mensajeCorreo" class="mensaje-correo"></span>
+                        <span
+                            id="mensajeCorreo"
+                            class="mensaje-correo <?= $erroresRegistro["correo"] !== "" ? "visible error" : "" ?>"
+                            role="status"
+                            aria-live="polite">
+
+                            <?= htmlspecialchars(
+                                $erroresRegistro["correo"],
+                                ENT_QUOTES,
+                                "UTF-8"
+                            ) ?>
+
+                        </span>
 
                     </div>
 
@@ -661,25 +669,32 @@ $mostrarFormularioLogin = (
 </button>
 </div>
 
-         <small id="errorContrasena" class="error-campo">
+         <small id="errorContrasena" class="error-campo requisitos-contrasena">
              <span id="reqLongitud">8 caracteres mínimo</span>
-            <span class="separador"> · </span> 
+            
             <span id="reqMayuscula">Una mayúscula</span>
-            <span class="separador"> · </span>
+            
             <span id="reqMinuscula">Una minúscula</span>
-            <span class="separador"> · </span>         
+                   
             <span id="reqNumero">Un número</span>
-            <span class="separador"> · </span>
+           
              <span id="reqSimbolo">Un símbolo especial</span>
         </small>
 
-                        <?php if ($erroresRegistro["contrasena"] !== ""): ?>
+        <small
+    id="errorContrasenaServidor"
+    class="error-campo <?= $erroresRegistro["contrasena"] !== "" ? "visible" : "" ?>"
+    role="alert">
 
-    <span class="mensaje-campo error" role="alert">
-        <?= htmlspecialchars($erroresRegistro["contrasena"], ENT_QUOTES, "UTF-8") ?>
-    </span>
+    <?= htmlspecialchars(
+        $erroresRegistro["contrasena"],
+        ENT_QUOTES,
+        "UTF-8"
+    ) ?>
 
-<?php endif; ?>
+</small>
+
+                       
 
                     </div>
 
@@ -700,17 +715,21 @@ $mostrarFormularioLogin = (
         >
     </label>
 
-    <small id="errorConfirmarContrasena" class="error-campo">
-        Las contraseñas no coinciden.
-    </small>
+   <small
+    id="errorConfirmarContrasena"
+    class="error-campo <?= $erroresRegistro["confirmar_contrasena"] !== "" ? "visible" : "" ?>"
+    role="status"
+    aria-live="polite">
 
-    <?php if ($erroresRegistro["confirmar_contrasena"] !== ""): ?>
+    <?= htmlspecialchars(
+        $erroresRegistro["confirmar_contrasena"] !== ""
+            ? $erroresRegistro["confirmar_contrasena"]
+            : "Las contraseñas no coinciden.",
+        ENT_QUOTES,
+        "UTF-8"
+    ) ?>
 
-    <span class="mensaje-campo error" role="alert">
-        <?= htmlspecialchars($erroresRegistro["confirmar_contrasena"], ENT_QUOTES, "UTF-8") ?>
-    </span>
-
-<?php endif; ?>
+</small>
 
 </div>
 
@@ -765,13 +784,16 @@ $mostrarFormularioLogin = (
 
                 <p><strong>Iniciar sesión con una cuenta</strong></p>
 
-                <?php if ($tipoMensajeRegistro === "success"): ?>
+                <p
+                    class="form-message <?= $tipoMensajeRegistro === "success" ? "visible success" : "" ?>"
+                    role="status"
+                    aria-live="polite">
 
-                    <p class="form-message success" role="status">
-                        <?= htmlspecialchars($mensajeRegistro, ENT_QUOTES, "UTF-8") ?>
-                    </p>
+                    <?= $tipoMensajeRegistro === "success"
+                        ? htmlspecialchars($mensajeRegistro, ENT_QUOTES, "UTF-8")
+                        : "" ?>
 
-                <?php endif; ?>
+                </p>
 
                 <?php if ($mensajeLogin !== ""): ?>
 
@@ -827,13 +849,21 @@ $mostrarFormularioLogin = (
 </div>
 
                         
-                        <?php if ($erroresLogin["correo"] !== ""): ?>
+         <small
+    id="errorCorreoLogin"
+    class="error-campo <?= $erroresLogin["correo"] !== "" ? "visible" : "" ?>"
+    role="status"
+    aria-live="polite">
 
-    <span class="mensaje-campo error" role="alert">
-        <?= htmlspecialchars($erroresLogin["correo"], ENT_QUOTES, "UTF-8") ?>
-    </span>
+    <?= htmlspecialchars(
+        $erroresLogin["correo"] !== ""
+            ? $erroresLogin["correo"]
+            : "Escribe tu correo electrónico.",
+        ENT_QUOTES,
+        "UTF-8"
+    ) ?>
 
-<?php endif; ?>
+</small>
 
                     </div>
 
@@ -894,15 +924,41 @@ $mostrarFormularioLogin = (
     </svg>
 </button>
 </div>
-                        <?php if ($erroresLogin["contrasena"] !== ""): ?>
 
-    <span class="mensaje-campo error" role="alert">
-        <?= htmlspecialchars($erroresLogin["contrasena"], ENT_QUOTES, "UTF-8") ?>
-    </span>
+    <small
+    id="errorContrasenaLogin"
+    class="error-campo <?= $erroresLogin["contrasena"] !== "" ? "visible" : "" ?>"
+    role="status"
+    aria-live="polite">
 
-<?php endif; ?>
+    <?= htmlspecialchars(
+        $erroresLogin["contrasena"] !== ""
+            ? $erroresLogin["contrasena"]
+            : "Escribe tu contraseña.",
+        ENT_QUOTES,
+        "UTF-8"
+    ) ?>
+
+</small>
 
                     </div>
+
+
+<a
+    href="recuperar_contrasena.php"
+    style="
+        display: block;
+        text-align: center;
+        margin: 0 0 18px;
+        color: #123b68;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+    "
+>
+    ¿Olvidaste tu contraseña?
+</a>
+
 
                     <input
                         type="submit"

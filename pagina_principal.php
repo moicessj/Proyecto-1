@@ -15,13 +15,13 @@ $lista_reportes = [];
 $error_consulta = '';
 
 try {
-    // 1. Obtener id_usuario y rol del usuario autenticado
-    $sqlUser = "SELECT id_usuario, rol
-            FROM public.usuario
-            WHERE id_usuario = :id_usuario
-            LIMIT 1";
 
-$stmtUser = $conexion->prepare($sqlUser);
+    $sqlUser = "SELECT id_usuario, rol
+                FROM public.usuario
+                WHERE id_usuario = :id_usuario
+                LIMIT 1";
+
+    $stmtUser = $conexion->prepare($sqlUser);
 
 $stmtUser->execute([
     ':id_usuario' => $_SESSION['id_usuario']
@@ -83,40 +83,75 @@ $_SESSION['rol'] = $rol_usuario;
         $stmtRep->execute($parametros);
         $lista_reportes = $stmtRep->fetchAll(PDO::FETCH_ASSOC);
 
-        // 3. Si es administrador o técnico, calcular las estadísticas del panel de control
-        $stats = [
-            'total' => 0,
-            'pendientes' => 0,
-            'en_proceso' => 0,
-            'resueltos' => 0
-        ];
+        
+// 3. Calcular las estadísticas del administrador
 
-        if ($rol_usuario === 'administrador') {
-            $sqlStats = "SELECT 
-                            COUNT(*) AS total,
-                            COUNT(*) FILTER (WHERE estado = 'Pendiente') AS pendientes,
-                            COUNT(*) FILTER (WHERE estado = 'En proceso') AS en_proceso,
-                            COUNT(*) FILTER (WHERE estado = 'Resuelto') AS resueltos
-                         FROM public.reportes";
-            $stmtStats = $conexion->prepare($sqlStats);
-            $stmtStats->execute();
-            $resultadoStats = $stmtStats->fetch(PDO::FETCH_ASSOC);
+$stats = [
+    'total' => 0,
+    'pendientes' => 0,
+    'en_proceso' => 0,
+    'resueltos' => 0
+];
 
-            if ($resultadoStats) {
-                $stats = $resultadoStats;
-            }
-        }
+if ($rol_usuario === 'administrador') {
+
+    $sqlStats = "SELECT
+                    COUNT(*) AS total,
+                    COUNT(*) FILTER (WHERE estado = 'Pendiente') AS pendientes,
+                    COUNT(*) FILTER (WHERE estado = 'En proceso') AS en_proceso,
+                    COUNT(*) FILTER (WHERE estado = 'Resuelto') AS resueltos
+                 FROM public.reportes";
+
+    $stmtStats = $conexion->prepare($sqlStats);
+
+    $stmtStats->execute();
+
+    $resultadoStats = $stmtStats->fetch(PDO::FETCH_ASSOC);
+
+    if ($resultadoStats) {
+        $stats = $resultadoStats;
     }
-} catch (Exception $e) {
-    $error_consulta = "No se pudieron cargar los reportes: " . $e->getMessage();
+
+}
+
+        
+
+
+    } // Cierra el if ($datosUser)
+
+ } catch (PDOException $e) {
+
+    $error_consulta = "No se pudieron cargar los reportes.";
+
+    error_log($e->getMessage());
+
 }
 ?>
+
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reportes del IVSS</title>
+
+<!-- Recuperar el tema antes de cargar los estilos -->
+<script>
+(function () {
+    try {
+        const temaGuardado = localStorage.getItem("ivss-tema");
+
+        if (temaGuardado === "oscuro") {
+            document.documentElement.setAttribute("data-tema", "oscuro");
+        }
+    } catch (error) {
+        // Si el almacenamiento no está disponible,
+        // se utilizará el modo claro predeterminado.
+    }
+})();
+</script>
+
     <link rel="stylesheet"
       href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
     <link rel="stylesheet" href="pagina_principal.css/Estilos2.css">
@@ -270,29 +305,34 @@ $_SESSION['rol'] = $rol_usuario;
 
             <div class="separador-menu"></div>
 
-            <!-- MODO OSCURO -->
+            
+<!-- CAMBIAR TEMA -->
+<button
+    type="button"
+    class="opcion-menu"
+    data-theme-toggle
+    title="Cambiar a modo oscuro">
 
-            <button type="button" class="opcion-menu">
-                <span class="icono-opcion">☾</span>
-                <span>Modo oscuro</span>
-                <span class="estado-proximamente">Próximamente</span>
-            </button>
+    <span class="icono-opcion" aria-hidden="true">☾</span>
 
-            <!-- AUTENTICADOR -->
+    <span class="texto-tema">Modo oscuro</span>
 
-            <button type="button" class="opcion-menu">
-                <span class="icono-opcion">♧</span>
-                <span>Configurar autenticador</span>
-            </button>
+</button>
 
-            <!-- CAMBIAR CONTRASEÑA -->
 
-            <button type="button" class="opcion-menu">
-                <span class="icono-opcion">⚿</span>
-                <span>Cambiar contraseña</span>
-            </button>
+            
 
-            <div class="separador-menu"></div>
+            
+<!-- CAMBIAR CONTRASEÑA -->
+
+<a href="cambiar_contrasena.php" class="opcion-menu">
+
+    <span class="icono-opcion">⚿</span>
+
+    <span>Cambiar contraseña</span>
+
+</a>
+
 
             <!-- CERRAR SESIÓN -->
 
@@ -391,23 +431,10 @@ $_SESSION['rol'] = $rol_usuario;
        
 <?php if ($esErrorReporte): ?>
 
-    <?php
 
-        $colorBordeMensaje = '#c62828';
-
-        $colorTextoMensaje = '#b71c1c';
-
-    ?>
-
-    <div
-        role="alert"
-        style="
-            padding: 0.8rem;
-            margin-bottom: 1rem;
-            border-left: 4px solid <?php echo $colorBordeMensaje; ?>;
-            font-weight: bold;
-            color: <?php echo $colorTextoMensaje; ?>;
-        ">
+        <div class="mensaje-error-reporte" role="alert"
+        
+        >
 
         <?php
             echo htmlspecialchars(
@@ -570,32 +597,46 @@ $_SESSION['rol'] = $rol_usuario;
 
 
             <?php if ($rol_usuario === 'administrador'): ?>
-        <section style="margin-top: 2rem; margin-bottom: 2rem;">
-            <h3>Panel de Control (Resumen de Reportes)</h3>
-            <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1rem;">
-                <div style="border: 1px solid #ccc; padding: 1rem 1.5rem; min-width: 10rem;">
-                    <span style="display: block; font-size: 0.9rem; color: #555;">Total de Reportes</span>
-                    <strong style="font-size: 1.8rem; color: #243b55;"><?php echo (int)$stats['total']; ?></strong>
-                </div>
 
-                <div style="border: 1px solid #ccc; padding: 1rem 1.5rem; min-width: 10rem;">
-                    <span style="display: block; font-size: 0.9rem; color: #555;">Pendientes</span>
-                    <strong style="font-size: 1.8rem; color: #b71c1c;"><?php echo (int)$stats['pendientes']; ?></strong>
-                </div>
+    <section class="panel-estadisticas" aria-labelledby="titulo-panel">
 
-                <div style="border: 1px solid #ccc; padding: 1rem 1.5rem; min-width: 10rem;">
-                    <span style="display: block; font-size: 0.9rem; color: #555;">En Proceso</span>
-                    <strong style="font-size: 1.8rem; color: #e65100;"><?php echo (int)$stats['en_proceso']; ?></strong>
-                </div>
+        <h3 id="titulo-panel">Panel de Control (Resumen de Reportes)</h3>
 
-                <div style="border: 1px solid #ccc; padding: 1rem 1.5rem; min-width: 10rem;">
-                    <span style="display: block; font-size: 0.9rem; color: #555;">Resueltos</span>
-                    <strong style="font-size: 1.8rem; color: #1b5e20;"><?php echo (int)$stats['resueltos']; ?></strong>
-                </div>
-            </div>
-        </section>
-    <?php endif; ?>
+        <div class="rejilla-estadisticas">
 
+            <article class="tarjeta-estadistica tarjeta-total">
+                <span class="etiqueta-estadistica">Total de Reportes</span>
+                <strong class="valor-estadistica">
+                    <?php echo (int)$stats['total']; ?>
+                </strong>
+            </article>
+
+            <article class="tarjeta-estadistica tarjeta-pendientes">
+                <span class="etiqueta-estadistica">Pendientes</span>
+                <strong class="valor-estadistica">
+                    <?php echo (int)$stats['pendientes']; ?>
+                </strong>
+            </article>
+
+            <article class="tarjeta-estadistica tarjeta-proceso">
+                <span class="etiqueta-estadistica">En Proceso</span>
+                <strong class="valor-estadistica">
+                    <?php echo (int)$stats['en_proceso']; ?>
+                </strong>
+            </article>
+
+            <article class="tarjeta-estadistica tarjeta-resueltos">
+                <span class="etiqueta-estadistica">Resueltos</span>
+                <strong class="valor-estadistica">
+                    <?php echo (int)$stats['resueltos']; ?>
+                </strong>
+            </article>
+
+        </div>
+
+    </section>
+
+<?php endif; ?>
 
   
 
@@ -948,9 +989,16 @@ $(document).ready(function () {
 
         text: <?php echo json_encode($mensajeReporte, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT); ?>,
 
-        confirmButtonText: 'Aceptar',
+      confirmButtonText: 'Aceptar',
 
-        confirmButtonColor: '#244A73'
+        buttonsStyling: false,
+
+    customClass: {
+    popup: 'alerta-ivss',
+    title: 'alerta-ivss-titulo',
+    htmlContainer: 'alerta-ivss-texto',
+    confirmButton: 'alerta-ivss-boton'
+}
 
     });
 
