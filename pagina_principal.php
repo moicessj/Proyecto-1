@@ -185,7 +185,7 @@ if ($rol_usuario === 'administrador') {
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<body>
+<body class="pagina-principal">
        <!-- BARRA DE NAVEGACIÓN INSTITUCIONAL -->
 
 <header class="barra-superior">
@@ -207,11 +207,22 @@ if ($rol_usuario === 'administrador') {
 
         </a>
 
+        <button
+            type="button"
+            class="boton-menu-movil"
+            aria-label="Abrir menú de navegación"
+            aria-controls="navegacion-principal"
+            aria-expanded="false">
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+        </button>
 
         <!-- MENÚ PRINCIPAL -->
 
         
 <nav class="navegacion-principal"
+     id="navegacion-principal"
      aria-label="Menú principal">
 
     <ul>
@@ -746,6 +757,10 @@ if (empty($_SESSION['csrf_gestion_usuarios'])) {
 
             </table>
 
+            <p class="ayuda-desplazamiento-tabla">
+                Desliza horizontalmente para ver todas las columnas.
+            </p>
+
         </div>
 
     </div>
@@ -1276,7 +1291,7 @@ if (empty($_SESSION['csrf_crear_admin'])) {
 
     <section class="panel-estadisticas" aria-labelledby="titulo-panel">
 
-        <h3 id="titulo-panel">Panel de Control (Resumen de Reportes)</h3>
+        <h3 id="titulo-panel">Resumen de reportes</h3>
 
         <div class="rejilla-estadisticas">
 
@@ -1317,8 +1332,20 @@ if (empty($_SESSION['csrf_crear_admin'])) {
   
 
 
-    <section id="listado-reportes" style="margin-top: 3rem;">
-    <h3>Listado de Reportes</h3>
+    <section id="listado-reportes" class="seccion-reportes" aria-labelledby="titulo-reportes">
+    <div class="encabezado-reportes">
+        <div>
+            <span class="etiqueta-reportes">SEGUIMIENTO</span>
+            <h3 id="titulo-reportes">
+                <?= ($rol_usuario === 'solicitante') ? 'Mis reportes' : 'Reportes recientes' ?>
+            </h3>
+        </div>
+        <p>
+            <?= ($rol_usuario === 'solicitante')
+                ? 'Consulta el estado y los detalles de tus solicitudes de soporte.'
+                : 'Consulta el estado y los detalles de las solicitudes de soporte.' ?>
+        </p>
+    </div>
 
 <!-- =====================================
      FILTROS DEL LISTADO DE REPORTES
@@ -1634,8 +1661,8 @@ $(document).ready(function () {
         info: true,
 
 
-        // Activar desplazamiento interno únicamente en móviles
-scrollX: window.matchMedia("(max-width: 48rem)").matches,
+        // El desplazamiento móvil lo gestiona el contenedor para conservar una sola tabla.
+        scrollX: false,
 
 
         // AJUSTE AUTOMÁTICO DE COLUMNAS

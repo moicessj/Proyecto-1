@@ -5754,3 +5754,1031 @@ html[data-tema="oscuro"] .icono-desactivar-usuario {
     }
 
 }
+
+/* =========================================
+   INICIO - EXPERIENCIA DE APLICACIÓN
+========================================= */
+
+body.pagina-principal {
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at 10% 0%, rgba(44, 122, 123, 0.08), transparent 32rem),
+        var(--color-fondo);
+}
+
+body.pagina-principal main {
+    width: min(calc(100% - 3rem), 75rem);
+    max-width: 75rem;
+    margin: 2.5rem auto 4rem;
+}
+
+body.pagina-principal .seccion-bienvenida,
+body.pagina-principal .panel-estadisticas,
+body.pagina-principal .seccion-reportes {
+    border: 1px solid var(--color-borde);
+    border-radius: 1.25rem;
+    background-color: var(--color-superficie);
+    box-shadow: 0 0.75rem 2rem rgba(20, 42, 69, 0.055);
+}
+
+body.pagina-principal .seccion-bienvenida {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin: 0 0 1.5rem;
+    padding: clamp(1.5rem, 4vw, 2.75rem);
+    background:
+        linear-gradient(115deg, var(--color-superficie) 0%, var(--color-superficie) 62%, var(--color-superficie-secundaria) 100%);
+}
+
+body.pagina-principal .seccion-bienvenida::after {
+    position: absolute;
+    z-index: -1;
+    top: -5rem;
+    right: -3rem;
+    width: 18rem;
+    height: 18rem;
+    border: 2.5rem solid rgba(44, 122, 123, 0.08);
+    border-radius: 50%;
+    content: "";
+}
+
+body.pagina-principal .seccion-bienvenida h2 {
+    max-width: 38rem;
+    margin-bottom: 0.6rem;
+    color: var(--color-texto-encabezado);
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 750;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+body.pagina-principal .bienvenida-descripcion p {
+    max-width: 38rem;
+    font-size: 1rem;
+}
+
+body.pagina-principal .bienvenida-distintivo {
+    margin-top: 1.15rem;
+    padding: 0.45rem 0.8rem 0.45rem 0.45rem;
+    border: 1px solid var(--color-borde);
+    border-radius: 2rem;
+    background: var(--color-superficie);
+    font-size: 0.82rem;
+}
+
+body.pagina-principal .bienvenida-distintivo span {
+    width: 1.65rem;
+    height: 1.65rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+
+body.pagina-principal .panel-estadisticas {
+    margin: 0 0 1.5rem;
+    padding: clamp(1.15rem, 3vw, 1.75rem);
+}
+
+body.pagina-principal .panel-estadisticas h3 {
+    margin: 0 0 1.15rem;
+    color: var(--color-texto-encabezado);
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+}
+
+body.pagina-principal .rejilla-estadisticas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin-top: 0;
+}
+
+body.pagina-principal .tarjeta-estadistica {
+    min-height: 7.5rem;
+    gap: 0.55rem;
+    padding: 1.1rem 1.15rem;
+    border: 1px solid var(--color-borde);
+    border-left: 3px solid var(--color-botones);
+    border-radius: 0.9rem;
+    background: var(--color-superficie-secundaria);
+}
+
+body.pagina-principal .tarjeta-estadistica:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.6rem 1.3rem rgba(20, 42, 69, 0.09);
+}
+
+body.pagina-principal .tarjeta-total {
+    border-left-color: var(--color-botones);
+}
+
+body.pagina-principal .tarjeta-pendientes {
+    border-left-color: var(--color-pendiente);
+}
+
+body.pagina-principal .tarjeta-proceso {
+    border-left-color: var(--color-proceso);
+}
+
+body.pagina-principal .tarjeta-resueltos {
+    border-left-color: var(--color-resuelto);
+}
+
+body.pagina-principal .etiqueta-estadistica {
+    margin-bottom: 0;
+    font-size: 0.82rem;
+}
+
+body.pagina-principal .valor-estadistica {
+    color: var(--color-texto-encabezado);
+    font-size: 2rem;
+    font-variant-numeric: tabular-nums;
+}
+
+body.pagina-principal .seccion-reportes {
+    min-width: 0;
+    margin-top: 0 !important;
+    padding: clamp(1.15rem, 3vw, 1.75rem);
+    scroll-margin-top: 1rem;
+}
+
+body.pagina-principal .encabezado-reportes {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+body.pagina-principal .encabezado-reportes h3 {
+    margin: 0;
+    color: var(--color-texto-encabezado);
+    font-size: 1.35rem;
+    letter-spacing: -0.025em;
+}
+
+body.pagina-principal .encabezado-reportes p {
+    max-width: 25rem;
+    margin: 0;
+    color: var(--color-texto-secundario);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    text-align: right;
+}
+
+body.pagina-principal .etiqueta-reportes {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--color-acento);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+body.pagina-principal .filtros-reportes {
+    align-items: flex-end;
+    gap: 0.85rem;
+    margin: 0 0 1rem;
+    padding: 1rem;
+    border: 1px solid var(--color-borde);
+    border-radius: 0.9rem;
+    background: var(--color-superficie-secundaria);
+}
+
+body.pagina-principal .campo-filtro {
+    min-width: 12rem;
+}
+
+body.pagina-principal .campo-filtro label {
+    color: var(--color-texto);
+}
+
+body.pagina-principal .campo-filtro select {
+    min-height: 3rem;
+    color: var(--color-texto);
+    background-color: var(--color-superficie);
+    border-color: var(--color-borde);
+}
+
+body.pagina-principal .boton-filtrar,
+body.pagina-principal .boton-limpiar {
+    min-height: 3rem;
+    border-radius: 0.7rem;
+}
+
+body.pagina-principal .tabla-reportes-contenedor {
+    margin-top: 0;
+    padding: 1rem;
+    border-radius: 0.95rem;
+    box-shadow: none;
+}
+
+body.pagina-principal .dataTables_filter input,
+body.pagina-principal .dataTables_length select {
+    min-height: 2.75rem;
+    color: var(--color-texto);
+    background-color: var(--color-superficie);
+    border-color: var(--color-borde);
+    border-radius: 0.7rem;
+}
+
+body.pagina-principal .dataTables_info {
+    color: var(--color-texto-secundario);
+}
+
+@media screen and (max-width: 48rem) {
+    body.pagina-principal {
+        padding-bottom: calc(5.2rem + env(safe-area-inset-bottom));
+    }
+
+    body.pagina-principal header.barra-superior {
+        position: sticky;
+        z-index: 50;
+        top: 0;
+        padding: 0.7rem 1rem;
+        background: var(--color-primario) !important;
+        box-shadow: 0 0.3rem 1rem rgba(15, 23, 42, 0.12);
+    }
+
+    body.pagina-principal header.barra-superior .barra-contenido {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.5rem;
+    }
+
+    body.pagina-principal .marca-logo {
+        width: 2.45rem !important;
+        height: 2.45rem !important;
+    }
+
+    body.pagina-principal .marca-texto strong {
+        font-size: 0.95rem;
+    }
+
+    body.pagina-principal .marca-texto span {
+        font-size: 0.68rem;
+    }
+
+    body.pagina-principal header.barra-superior .navegacion-principal {
+        position: fixed;
+        z-index: 80;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        padding: 0.45rem max(0.55rem, env(safe-area-inset-left)) calc(0.45rem + env(safe-area-inset-bottom)) max(0.55rem, env(safe-area-inset-right));
+        border-top: 1px solid var(--color-borde);
+        background: var(--color-superficie);
+        background: color-mix(in srgb, var(--color-superficie) 94%, transparent);
+        box-shadow: 0 -0.4rem 1.4rem rgba(15, 23, 42, 0.08);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+    }
+
+    body.pagina-principal header.barra-superior .navegacion-principal ul {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.25rem;
+    }
+
+    body.pagina-principal header.barra-superior .navegacion-principal li {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    body.pagina-principal header.barra-superior .navegacion-principal a,
+    body.pagina-principal header.barra-superior .navegacion-principal .boton-nav-reporte {
+        display: flex;
+        width: 100%;
+        min-height: 3.15rem;
+        padding: 0.45rem 0.2rem;
+        border-radius: 0.75rem;
+        color: var(--color-texto-secundario);
+        font-size: clamp(0.62rem, 2.5vw, 0.75rem);
+        font-weight: 650;
+        line-height: 1.15;
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    body.pagina-principal header.barra-superior .navegacion-principal .enlace-activo {
+        color: var(--color-botones);
+        background: var(--color-superficie-secundaria);
+    }
+
+    html[data-tema="oscuro"] body.pagina-principal header.barra-superior .navegacion-principal .enlace-activo {
+        color: var(--color-texto-encabezado);
+    }
+
+    body.pagina-principal header.barra-superior .navegacion-principal a:hover,
+    body.pagina-principal header.barra-superior .navegacion-principal .boton-nav-reporte:hover {
+        color: var(--color-texto-encabezado);
+        background: var(--color-hover-superficie);
+    }
+
+    body.pagina-principal .contenido-menu-usuario {
+        position: fixed;
+        top: auto;
+        right: 0.75rem;
+        bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    }
+
+    body.pagina-principal main {
+        width: calc(100% - 1.5rem);
+        margin: 1rem auto 1.5rem;
+    }
+
+    body.pagina-principal .seccion-bienvenida {
+        margin-bottom: 1rem;
+        padding: 1.45rem 1.25rem;
+        border-radius: 1.1rem;
+    }
+
+    body.pagina-principal .seccion-bienvenida::after {
+        top: -4rem;
+        right: -7rem;
+        width: 15rem;
+        height: 15rem;
+        border-width: 2rem;
+    }
+
+    body.pagina-principal .seccion-bienvenida h2 {
+        max-width: 18rem;
+        font-size: clamp(1.65rem, 7vw, 2rem);
+    }
+
+    body.pagina-principal .bienvenida-descripcion p {
+        max-width: 24rem;
+        font-size: 0.92rem;
+    }
+
+    body.pagina-principal .bienvenida-distintivo {
+        margin-top: 0.9rem;
+        font-size: 0.73rem;
+    }
+
+    body.pagina-principal .panel-estadisticas {
+        margin-bottom: 1rem;
+        padding: 1.15rem;
+        border-radius: 1.1rem;
+    }
+
+    body.pagina-principal .panel-estadisticas h3 {
+        margin-bottom: 0.85rem;
+        font-size: 1.05rem;
+    }
+
+    body.pagina-principal .rejilla-estadisticas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+    }
+
+    body.pagina-principal .tarjeta-estadistica {
+        min-height: 6rem;
+        padding: 0.85rem;
+        border-radius: 0.8rem;
+    }
+
+    body.pagina-principal .etiqueta-estadistica {
+        font-size: 0.73rem;
+    }
+
+    body.pagina-principal .valor-estadistica {
+        font-size: 1.7rem;
+    }
+
+    body.pagina-principal .seccion-reportes {
+        padding: 1.1rem 0.85rem;
+        border-radius: 1.1rem;
+    }
+
+    body.pagina-principal .encabezado-reportes {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.3rem;
+        margin-bottom: 0.9rem;
+    }
+
+    body.pagina-principal .encabezado-reportes h3 {
+        font-size: 1.2rem;
+    }
+
+    body.pagina-principal .encabezado-reportes p {
+        max-width: 100%;
+        font-size: 0.82rem;
+        text-align: left;
+    }
+
+    body.pagina-principal .filtros-reportes {
+        gap: 0.75rem;
+        padding: 0.85rem;
+        border-radius: 0.85rem;
+    }
+
+    body.pagina-principal .campo-filtro,
+    body.pagina-principal .campo-filtro select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    body.pagina-principal .acciones-filtro {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.55rem;
+    }
+
+    body.pagina-principal .tabla-reportes-contenedor {
+        padding: 0.65rem;
+        border-radius: 0.85rem;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_length,
+    body.pagina-principal #listado-reportes .dataTables_filter {
+        margin-bottom: 0.75rem;
+        font-size: 0.8rem;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_filter input {
+        width: 100%;
+        max-width: 100%;
+        margin: 0.35rem 0 0;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHead {
+        margin-bottom: 0.45rem;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr {
+        flex-wrap: nowrap;
+        width: max-content;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th {
+        flex-shrink: 0;
+        padding: 0.4rem 1.25rem 0.4rem 0.6rem !important;
+        border-radius: 0.65rem;
+        font-size: 0.7rem;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-bottom: 0.65rem;
+        border-radius: 0.85rem;
+        background: var(--color-superficie) !important;
+        box-shadow: 0 0.25rem 0.75rem rgba(15, 23, 42, 0.06);
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td {
+        display: flex !important;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 0;
+        padding: 0.65rem 0.7rem !important;
+        border-bottom: 1px solid var(--color-borde) !important;
+        font-size: 0.8rem;
+        line-height: 1.35;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td::before {
+        font-size: 0.66rem;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:first-child {
+        background: transparent !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(5) {
+        grid-column: 1 / -1;
+        order: -1;
+        padding-top: 0.85rem !important;
+        background: var(--color-superficie-secundaria) !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(1) {
+        order: 0;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(6),
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(7) {
+        order: 1;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(2) {
+        order: 2;
+        grid-column: 1 / -1;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(3) {
+        order: 3;
+        grid-column: 1 / -1;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(4) {
+        order: 4;
+        grid-column: 1 / -1;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(8) {
+        order: 5;
+        grid-column: 1 / -1;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:last-child {
+        border-bottom: 0 !important;
+    }
+
+    body.pagina-principal .fila-reporte-clicable:focus-visible {
+        outline: 3px solid var(--color-foco);
+        outline-offset: 2px;
+    }
+}
+
+@media screen and (max-width: 22.5rem) {
+    body.pagina-principal header.barra-superior .navegacion-principal a,
+    body.pagina-principal header.barra-superior .navegacion-principal .boton-nav-reporte {
+        font-size: 0.62rem;
+    }
+}
+
+@media (min-width: 48.01rem) and (max-width: 65rem) {
+    body.pagina-principal .rejilla-estadisticas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* La tabla de reportes usa desplazamiento nativo, igual que la de usuarios */
+@media screen and (max-width: 48rem) {
+    body.pagina-principal #listado-reportes .tabla-reportes-contenedor {
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-secundario) var(--color-superficie-secundaria);
+    }
+
+    body.pagina-principal #listado-reportes .tabla-reportes-contenedor::-webkit-scrollbar {
+        height: 0.45rem;
+    }
+
+    body.pagina-principal #listado-reportes .tabla-reportes-contenedor::-webkit-scrollbar-thumb {
+        border-radius: 1rem;
+        background: var(--color-secundario);
+    }
+
+    body.pagina-principal #listado-reportes #tabla-reportes.dataTable {
+        display: table !important;
+        width: 78rem !important;
+        min-width: 78rem !important;
+        table-layout: auto !important;
+    }
+
+    body.pagina-principal #listado-reportes #tabla-reportes.dataTable thead {
+        display: table-header-group !important;
+    }
+
+    body.pagina-principal #listado-reportes #tabla-reportes.dataTable tbody {
+        display: table-row-group !important;
+    }
+
+    body.pagina-principal #listado-reportes #tabla-reportes.dataTable tbody tr {
+        display: table-row !important;
+        width: auto !important;
+        margin: 0 !important;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    body.pagina-principal #listado-reportes #tabla-reportes.dataTable thead th {
+        display: table-cell !important;
+        padding: 0.85rem 0.75rem !important;
+        color: var(--color-texto-encabezado) !important;
+        background: var(--color-superficie) !important;
+        background-image: none !important;
+        border: 0 !important;
+        border-bottom: 1px solid var(--color-borde) !important;
+        font-size: 0.78rem;
+        white-space: nowrap !important;
+    }
+
+    body.pagina-principal #listado-reportes #tabla-reportes.dataTable tbody td {
+        display: table-cell !important;
+        width: auto !important;
+        min-width: 0;
+        padding: 0.75rem !important;
+        color: var(--color-texto);
+        border: 0 !important;
+        border-bottom: 1px solid var(--color-borde) !important;
+        font-size: 0.78rem;
+        line-height: 1.45;
+        vertical-align: middle;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+    }
+
+    body.pagina-principal #listado-reportes #tabla-reportes.dataTable.display tbody tr.odd > td {
+        background: var(--color-superficie-secundaria) !important;
+    }
+
+    body.pagina-principal #listado-reportes #tabla-reportes.dataTable.display tbody tr.even > td {
+        background: var(--color-superficie) !important;
+    }
+
+    body.pagina-principal #listado-reportes #tabla-reportes.dataTable tbody tr:hover > td {
+        background: var(--color-hover-superficie) !important;
+    }
+
+    body.pagina-principal #listado-reportes #tabla-reportes.dataTable tbody td::before {
+        display: none !important;
+        content: none !important;
+    }
+}
+
+/* Ajustes solicitados para navegación y tabla en teléfonos */
+body.pagina-principal .boton-menu-movil,
+body.pagina-principal .ayuda-desplazamiento-tabla {
+    display: none;
+}
+
+@media screen and (max-width: 48rem) {
+    body.pagina-principal {
+        padding-bottom: 1.5rem;
+    }
+
+    body.pagina-principal header.barra-superior .barra-contenido {
+        position: relative;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 0.45rem;
+    }
+
+    body.pagina-principal header.barra-superior .marca-institucional {
+        grid-column: 1;
+        min-width: 0;
+    }
+
+    body.pagina-principal .boton-menu-movil {
+        display: inline-flex;
+        grid-column: 2;
+        grid-row: 1;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 5px;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 0.75rem;
+        color: #FFFFFF;
+        background: rgba(255, 255, 255, 0.08);
+        cursor: pointer;
+    }
+
+    body.pagina-principal .boton-menu-movil span {
+        width: 1.15rem;
+        height: 2px;
+        border-radius: 2px;
+        background: currentColor;
+        transition: transform 160ms ease, opacity 160ms ease;
+    }
+
+    body.pagina-principal .boton-menu-movil[aria-expanded="true"] span:first-child {
+        transform: translateY(7px) rotate(45deg);
+    }
+
+    body.pagina-principal .boton-menu-movil[aria-expanded="true"] span:nth-child(2) {
+        opacity: 0;
+    }
+
+    body.pagina-principal .boton-menu-movil[aria-expanded="true"] span:last-child {
+        transform: translateY(-7px) rotate(-45deg);
+    }
+
+    body.pagina-principal .boton-menu-movil:focus-visible {
+        outline: 2px solid #FFFFFF;
+        outline-offset: 3px;
+    }
+
+    body.pagina-principal header.barra-superior .acciones-nav {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    body.pagina-principal header.barra-superior .navegacion-principal {
+        position: absolute;
+        z-index: 90;
+        top: calc(100% + 0.65rem);
+        right: 0;
+        bottom: auto;
+        left: 0;
+        display: none;
+        width: auto;
+        margin: 0;
+        padding: 0.5rem;
+        border: 1px solid var(--color-borde);
+        border-radius: 1rem;
+        background: var(--color-superficie);
+        box-shadow: 0 1rem 2rem rgba(15, 23, 42, 0.18);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    body.pagina-principal header.barra-superior .navegacion-principal.abierto {
+        display: block;
+    }
+
+    body.pagina-principal header.barra-superior .navegacion-principal ul {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 0.2rem;
+    }
+
+    body.pagina-principal header.barra-superior .navegacion-principal li {
+        flex: 0 0 auto;
+        width: 100%;
+    }
+
+    body.pagina-principal header.barra-superior .navegacion-principal a,
+    body.pagina-principal header.barra-superior .navegacion-principal .boton-nav-reporte {
+        justify-content: flex-start;
+        width: 100%;
+        min-height: 2.9rem;
+        padding: 0.7rem 0.85rem;
+        border-radius: 0.7rem;
+        color: var(--color-texto);
+        font-size: 0.92rem;
+        line-height: 1.3;
+        text-align: left;
+        overflow-wrap: normal;
+    }
+
+    body.pagina-principal header.barra-superior .navegacion-principal .enlace-activo {
+        color: var(--color-texto-encabezado);
+        background: var(--color-superficie-secundaria);
+    }
+
+    body.pagina-principal header.barra-superior .navegacion-principal a:hover,
+    body.pagina-principal header.barra-superior .navegacion-principal .boton-nav-reporte:hover {
+        color: var(--color-texto-encabezado);
+        background: var(--color-hover-superficie);
+    }
+
+    body.pagina-principal .contenido-menu-usuario {
+        position: absolute;
+        top: calc(100% + 0.65rem);
+        right: 0;
+        bottom: auto;
+    }
+
+    body.pagina-principal .tabla-reportes-contenedor {
+        overflow: hidden;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scroll {
+        width: 100%;
+        overflow: visible;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHead {
+        width: 100% !important;
+        height: auto !important;
+        margin: 0;
+        overflow: hidden !important;
+        border: 0 !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHead::before {
+        display: none;
+        content: none;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner {
+        width: 78rem !important;
+        min-width: 78rem !important;
+        padding-right: 0 !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table {
+        display: table;
+        width: 78rem !important;
+        min-width: 78rem !important;
+        table-layout: fixed;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead,
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr {
+        display: table-header-group;
+        width: auto;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr {
+        display: table-row;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th {
+        display: table-cell;
+        margin: 0 !important;
+        padding: 0.85rem 0.75rem !important;
+        border: 0 !important;
+        border-bottom: 3px solid #2C7A7B !important;
+        border-radius: 0;
+        position: relative;
+        color: #FFFFFF;
+        background: linear-gradient(135deg, #183153, #2B5A8A) !important;
+        background-image: linear-gradient(135deg, #183153, #2B5A8A) !important;
+        font-size: 0.76rem;
+        text-align: left;
+        white-space: nowrap !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th.sorting,
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th.sorting_asc,
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th.sorting_desc {
+        padding-right: 1.8rem !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th.sorting::before,
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th.sorting::after,
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th.sorting_asc::before,
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th.sorting_asc::after,
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th.sorting_desc::before,
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th.sorting_desc::after {
+        position: absolute;
+        right: 0.65rem;
+        left: auto !important;
+        width: 0;
+        height: 0;
+        border-right: 0.25rem solid transparent !important;
+        border-left: 0.25rem solid transparent !important;
+        content: "";
+        opacity: 0.35;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th.sorting::before,
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th.sorting_asc::before,
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th.sorting_desc::before {
+        top: calc(50% - 0.4rem) !important;
+        border-top: 0 !important;
+        border-bottom: 0.3rem solid #FFFFFF !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th.sorting::after,
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th.sorting_asc::after,
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th.sorting_desc::after {
+        top: calc(50% + 0.08rem) !important;
+        border-top: 0.3rem solid #FFFFFF !important;
+        border-bottom: 0 !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th.sorting::before,
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th.sorting::after {
+        opacity: 0.85;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th.sorting_asc::before,
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th.sorting_desc::after {
+        opacity: 1;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody {
+        width: 100%;
+        height: auto !important;
+        max-height: none !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        border: 0 !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-secundario) var(--color-superficie-secundaria);
+        touch-action: pan-x pan-y;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody::-webkit-scrollbar {
+        height: 0.45rem;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody::-webkit-scrollbar-thumb {
+        border-radius: 1rem;
+        background: var(--color-secundario);
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table {
+        display: table;
+        width: 78rem !important;
+        min-width: 78rem !important;
+        table-layout: fixed;
+        border-spacing: 0;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th:nth-child(1),
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(1) {
+        width: 8rem !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th:nth-child(2),
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(2) {
+        width: 9rem !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th:nth-child(3),
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(3) {
+        width: 12rem !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th:nth-child(4),
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(4) {
+        width: 9rem !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th:nth-child(5),
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(5) {
+        width: 14rem !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th:nth-child(6),
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(6) {
+        width: 7rem !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th:nth-child(7),
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(7) {
+        width: 8rem !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollHeadInner > table > thead > tr > th:nth-child(8),
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(8) {
+        width: 11rem !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > thead {
+        display: none;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody {
+        display: table-row-group;
+        width: auto;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr {
+        display: table-row;
+        width: auto;
+        margin: 0;
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td {
+        display: table-cell !important;
+        vertical-align: middle;
+        padding: 0.85rem 0.75rem !important;
+        border: 0 !important;
+        border-bottom: 1px solid var(--color-borde) !important;
+        color: var(--color-texto);
+        font-size: 0.78rem;
+        text-align: left;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td::before {
+        display: none !important;
+        content: none !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr.odd > td {
+        background: var(--color-superficie-secundaria) !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr.even > td {
+        background: var(--color-superficie) !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr:last-child > td {
+        border-bottom: 0 !important;
+    }
+
+    body.pagina-principal #listado-reportes .fila-reporte-clicable:hover > td {
+        background: var(--color-hover-superficie) !important;
+    }
+
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(1),
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(2),
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(4),
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(6),
+    body.pagina-principal #listado-reportes .dataTables_scrollBody > table > tbody > tr > td:nth-child(7) {
+        white-space: nowrap !important;
+    }
+
+    body.pagina-principal .ayuda-desplazamiento-tabla {
+        display: block;
+        margin: 0.6rem 0 0;
+        color: var(--color-texto-secundario);
+        font-size: 0.75rem;
+        text-align: center;
+    }
+}

@@ -185,6 +185,77 @@ if (menuUsuario) {
 
 }
 
+
+// ========================================
+// NAVEGACIÓN MÓVIL
+// ========================================
+
+const botonMenuMovil = document.querySelector(".boton-menu-movil");
+const navegacionPrincipal = document.querySelector("#navegacion-principal");
+
+if (botonMenuMovil && navegacionPrincipal) {
+
+    function cerrarMenuMovil(devolverEnfoque = false) {
+        navegacionPrincipal.classList.remove("abierto");
+        botonMenuMovil.setAttribute("aria-expanded", "false");
+        botonMenuMovil.setAttribute("aria-label", "Abrir menú de navegación");
+
+        if (devolverEnfoque) {
+            botonMenuMovil.focus();
+        }
+    }
+
+    botonMenuMovil.addEventListener("click", function() {
+        const estaAbierto = botonMenuMovil.getAttribute("aria-expanded") === "true";
+
+        navegacionPrincipal.classList.toggle("abierto", !estaAbierto);
+        botonMenuMovil.setAttribute("aria-expanded", String(!estaAbierto));
+        botonMenuMovil.setAttribute(
+            "aria-label",
+            estaAbierto ? "Abrir menú de navegación" : "Cerrar menú de navegación"
+        );
+    });
+
+    navegacionPrincipal.addEventListener("click", function(evento) {
+        if (evento.target.closest("a, button")) {
+            cerrarMenuMovil();
+        }
+    });
+
+    document.addEventListener("click", function(evento) {
+        if (
+            botonMenuMovil.getAttribute("aria-expanded") === "true" &&
+            !navegacionPrincipal.contains(evento.target) &&
+            !botonMenuMovil.contains(evento.target)
+        ) {
+            cerrarMenuMovil();
+        }
+    });
+
+    document.addEventListener("keydown", function(evento) {
+        if (
+            evento.key === "Escape" &&
+            botonMenuMovil.getAttribute("aria-expanded") === "true"
+        ) {
+            cerrarMenuMovil(true);
+        }
+    });
+
+    const consultaMovil = window.matchMedia("(max-width: 48rem)");
+    const cerrarEnEscritorio = function(evento) {
+        if (!evento.matches) {
+            cerrarMenuMovil();
+        }
+    };
+
+    if (consultaMovil.addEventListener) {
+        consultaMovil.addEventListener("change", cerrarEnEscritorio);
+    } else {
+        consultaMovil.addListener(cerrarEnEscritorio);
+    }
+
+}
+
 /* =========================================
    MODAL DE REGISTRO DE REPORTES
 ========================================= */
