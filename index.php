@@ -2,10 +2,15 @@
 <?php
 
 session_start();
+// Protección CSRF para la verificación del registro
+if (empty($_SESSION['csrf_verificar_registro'])) {
+    $_SESSION['csrf_verificar_registro'] = bin2hex(random_bytes(32));
+}
 $mensajeContrasena = $_SESSION["mensaje_contrasena"] ?? "";
 
 unset($_SESSION["mensaje_contrasena"]);
 require_once __DIR__ . "/conexion.php";
+require_once __DIR__ . "/servicios/CorreoService.php";
 
 // Token CSRF para el formulario de recuperación
 if (empty($_SESSION['csrf_recuperacion'])) {
@@ -49,6 +54,15 @@ $mensajeLogin = "";
 // Conservar los valores del inicio de sesión
 $correoLogin = $valoresLogin["correo"] ?? "";
 $contrasenaLogin = "";
+
+// Detectar si existe un registro pendiente de verificación
+$correoPendienteVerificacion =
+    $_SESSION["registro_verificacion_correo"] ?? "";
+
+$mostrarModalVerificacion = (
+    is_string($correoPendienteVerificacion) &&
+    $correoPendienteVerificacion !== ""
+);
 
 // Dominios permitidos
 $dominiosCorreoPermitidos = [
@@ -257,37 +271,203 @@ if (
             "correo" => $correo
         ]);
 
-        if ($verificar->fetchColumn() !== false) {
+        
+// Comprobar si el correo ya está registrado
+if ($verificar->fetchColumn() !== false) {
 
-            $erroresRegistro["correo"] = "Este correo ya está registrado.";
+    $erroresRegistro["correo"] = "Este correo ya está registrado.";
 
-        } else {
+} else {
+
+    // Generar código aleatorio de seis dígitos
+    $codigo = (string) random_int(100000, 999999);
+
+    // Proteger la contraseña y el código mediante hash
+    $contrasenaHash = password_hash(
+        $contrasena,
+        PASSWORD_DEFAULT
+    );
+
+    $codigoHash = password_hash(
+        $codigo,
+        PASSWORD_DEFAULT
+    );
+
+    // Guardar temporalmente los datos del registro
+    // El código tendrá una duración de 10 minutos
+    $guardarPendiente = $conexion->prepare(
+        "INSERT INTO public.registro_verificacion
+            (
+                nombre_completo,
+                correo,
+                contrasena_hash,
+                codigo_hash,
+                creado_en,
+                vence_en,
+                intentos,
+                ultimo_envio
+            )
+         VALUES
+            (
+                :nombre,
+                :correo,
+                :contrasena_hash,
+                :codigo_hash,
+                CURRENT_TIMESTAMP,
+                CURRENT_TIMESTAMP + INTERVAL '10 minutes',
+                0,
+                CURRENT_TIMESTAMP
+            )
+
+         ON CONFLICT ((LOWER(BTRIM(correo))))
+         DO UPDATE SET
+            nombre_completo = EXCLUDED.nombre_completo,
+            contrasena_hash = EXCLUDED.contrasena_hash,
+            codigo_hash = EXCLUDED.codigo_hash,
+            creado_en = CURRENT_TIMESTAMP,
+            vence_en = CURRENT_TIMESTAMP + INTERVAL '10 minutes',
+            intentos = 0,
+            ultimo_envio = CURRENT_TIMESTAMP"
+    );
+
+    $guardarPendiente->execute([
+        "nombre" => $nombreCompleto,
+        "correo" => $correo,
+        "contrasena_hash" => $contrasenaHash,
+        "codigo_hash" => $codigoHash
+    ]);
+
+    // Preparar el correo
+    $nombreSeguro = htmlspecialchars(
+        $nombreCompleto,
+        ENT_QUOTES | ENT_SUBSTITUTE,
+        "UTF-8"
+    );
+
+    $asunto = "Verificación de correo - Sistema IVSS";
+
+    $contenidoCorreo = '
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+    </head>
+
+    <body style="margin:0;padding:25px;background:#f3f5f8;font-family:Arial,sans-serif;">
+
+        <div style="max-width:580px;margin:auto;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #dddddd;">
+
+            <div style="background:#123b68;color:#ffffff;padding:25px;text-align:center;">
+
+                <h2 style="margin:0;">IVSS</h2>
+
+                <p style="margin-bottom:0;">
+                    Sistema de Mesa de Ayuda
+                </p>
+
+            </div>
+
+            <div style="padding:30px;color:#333333;line-height:1.6;">
+
+                <h2>Verificación de correo electrónico</h2>
+
+                <p>Hola, ' . $nombreSeguro . '.</p>
+
+                <p>
+                    Hemos recibido una solicitud para crear una cuenta
+                    en el Sistema IVSS.
+                </p>
+
+                <p>
+                    Introduce el siguiente código para completar
+                    tu registro:
+                </p>
+
+                <div style="text-align:center;margin:30px 0;">
+
+                    <span style="display:inline-block;background:#f0f4f8;color:#123b68;padding:18px 30px;border-radius:8px;font-size:32px;font-weight:bold;letter-spacing:8px;">'
+                        . $codigo .
+                    '</span>
+
+                </div>
+
+                <p>
+                    Este código tiene una duración de 10 minutos
+                    y solamente puede utilizarse una vez.
+                </p>
+
+                <p>
+                    Si no solicitaste crear esta cuenta,
+                    puedes ignorar este mensaje.
+                </p>
+
+            </div>
+
+            <div style="background:#f3f5f8;padding:18px;text-align:center;font-size:12px;color:#666666;">
+
+                Sistema de Mesa de Ayuda IVSS.
+                <br>
+                Correo generado automáticamente.
+
+            </div>
+
+        </div>
+
+    </body>
+    </html>';
+
+    // Enviar el código utilizando PHPMailer
+    $correoEnviado = false;
+
+    try {
+
+        $correoEnviado = CorreoService::enviar(
+            $correo,
+            $nombreCompleto,
+            $asunto,
+            $contenidoCorreo
+        );
+
+    } catch (Throwable $e) {
+
+        error_log(
+            "Error al enviar código de registro: "
+            . $e->getMessage()
+        );
+
+    }
+
+    // Comprobar si el correo se envió correctamente
+    if (!$correoEnviado) {
+
+        // Eliminar el registro pendiente si falla el envío
+        $eliminarPendiente = $conexion->prepare(
+            "DELETE FROM public.registro_verificacion
+             WHERE LOWER(BTRIM(correo)) = LOWER(:correo)"
+        );
+
+        $eliminarPendiente->execute([
+            "correo" => $correo
+        ]);
+
+        unset($_SESSION["registro_verificacion_correo"]);
+
+        $erroresRegistro["correo"] =
+            "No se pudo enviar el código de verificación. Inténtalo nuevamente.";
+
+    } else {
+
+        // Guardar en sesión el correo que debe verificarse
+        $_SESSION["registro_verificacion_correo"] = $correo;
+
+    
+
+}}}
 
             // Insertar nuevo usuario
-           $consulta = $conexion->prepare(
-    "INSERT INTO public.usuario
-    (\"nombre_Completo\", correo, contrasena, rol)
-    VALUES (:nombre_completo, :correo, :contrasena, 'solicitante')"
-);
+        
 
-$consulta->execute([
-    "nombre_completo" => $nombreCompleto,
-    "correo" => $correo,
-    "contrasena" => password_hash($contrasena, PASSWORD_DEFAULT)
-]);
-            
-           
-
-            // Registro exitoso
-            $_SESSION["mensaje_registro"] = "Registro guardado correctamente.";
-            $_SESSION["tipo_mensaje_registro"] = "success";
-
-            header("Location: index.php?form=login");
-            exit;
-
-        }
-
-    } catch (PDOException $e) {
+     catch (PDOException $e) {
 
         error_log("Error al registrar usuario: " . $e->getMessage());
 
@@ -472,9 +652,200 @@ $mostrarFormularioLogin = (
 
     <link rel="stylesheet" href="estilos/style.css">
 
+
+<style>
+
+/* ======================================
+   MODAL DE VERIFICACIÓN DE CORREO
+====================================== */
+
+
+.modal-verificacion-registro {
+    position: fixed;
+
+    top: 50%;
+    left: 50%;
+
+    right: auto;
+    bottom: auto;
+
+    transform: translate(-50%, -50%);
+
+    margin: 0;
+
+    width: min(92vw, 460px);
+    max-width: 460px;
+
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+
+    padding: 0;
+
+    border: 1px solid #d8e1ec;
+    border-radius: 14px;
+
+    background: #ffffff;
+    color: #243449;
+
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.20);
+
+    box-sizing: border-box;
+}
+
+
+.modal-verificacion-registro::backdrop {
+    background: rgba(10, 25, 45, 0.65);
+    backdrop-filter: blur(3px);
+}
+
+.contenido-modal-verificacion {
+    padding: 32px;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.encabezado-modal-verificacion {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.encabezado-modal-verificacion h2 {
+    color: #123b68;
+    margin-bottom: 12px;
+}
+
+.encabezado-modal-verificacion p {
+    color: #526174;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.correo-modal-verificacion {
+    color: #123b68;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.campo-codigo-verificacion {
+    margin-bottom: 20px;
+}
+
+.campo-codigo-verificacion label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #243449;
+}
+
+.campo-codigo-verificacion input {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #315e8b;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 22px;
+    letter-spacing: 8px;
+    text-align: center;
+    color: #123b68;
+    background: #ffffff;
+}
+
+.campo-codigo-verificacion input:focus-visible {
+    outline: 2px solid #123b68;
+    outline-offset: 3px;
+}
+
+.ayuda-codigo-verificacion {
+    display: block;
+    margin-top: 10px;
+    color: #687586;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.boton-verificar-registro {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 7px;
+    background: #123b68;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.boton-verificar-registro:hover {
+    background: #0d2c50;
+}
+
+.mensaje-verificacion-registro {
+    min-height: 20px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: #b42318;
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+
+    .contenido-modal-verificacion {
+        padding: 25px 20px;
+    }
+
+    .campo-codigo-verificacion input {
+        font-size: 19px;
+        letter-spacing: 6px;
+    }
+
+}
+
+
+/* ======================================
+   BOTÓN DE REENVÍO DE CÓDIGO
+====================================== */
+
+.boton-reenviar-registro {
+    display: block;
+    width: 100%;
+    margin-top: 14px;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    color: #244A73;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.boton-reenviar-registro:hover:not(:disabled) {
+    text-decoration: underline;
+}
+
+.boton-reenviar-registro:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.estado-reenvio-registro {
+    min-height: 18px;
+    margin-top: 5px;
+    color: #526174;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+
+</style>
+
+
     <title>Reportes del IVSS</title>
      <link rel="icon" type="image/png" href="imagenes/logo.png">
-
+<!-- Biblioteca SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
 <body>
@@ -990,6 +1361,131 @@ $mostrarFormularioLogin = (
 
 
 <!-- =====================================
+     MODAL DE VERIFICACIÓN DE REGISTRO
+===================================== -->
+
+<dialog
+    id="modal-verificacion-registro"
+    class="modal-verificacion-registro"
+    aria-labelledby="titulo-verificacion-registro"
+    aria-describedby="descripcion-verificacion-registro"
+>
+
+    <div class="contenido-modal-verificacion">
+
+        <div class="encabezado-modal-verificacion">
+
+            <h2 id="titulo-verificacion-registro">
+                Verifica tu correo electrónico
+            </h2>
+
+            <p id="descripcion-verificacion-registro">
+
+                Hemos enviado un código de seis dígitos a:
+
+            </p>
+
+            <p class="correo-modal-verificacion">
+
+                <?= htmlspecialchars(
+                    $correoPendienteVerificacion,
+                    ENT_QUOTES,
+                    "UTF-8"
+                ) ?>
+
+            </p>
+
+            <p>
+                Introduce el código para completar la creación de tu cuenta.
+            </p>
+
+        </div>
+
+        <form
+            id="form-verificacion-registro"
+            action="verificar_registro.php"
+            method="POST"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?= htmlspecialchars(
+                    $_SESSION['csrf_verificar_registro'],
+                    ENT_QUOTES,
+                    'UTF-8'
+                ) ?>"
+            >
+
+            <div class="campo-codigo-verificacion">
+
+                <label for="codigo-verificacion">
+
+                    Código de verificación
+
+                </label>
+
+                <input
+                    type="text"
+                    id="codigo-verificacion"
+                    name="codigo"
+                    placeholder="000000"
+                    maxlength="6"
+                    minlength="6"
+                    pattern="[0-9]{6}"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    required
+                >
+
+                <small class="ayuda-codigo-verificacion">
+
+                    El código tiene una duración de 10 minutos.
+
+                </small>
+
+            </div>
+
+            <p
+                id="mensaje-verificacion-registro"
+                class="mensaje-verificacion-registro"
+                role="alert"
+                aria-live="polite"
+            ></p>
+
+            <button
+                type="submit"
+                id="boton-verificar-registro"
+                class="boton-verificar-registro"
+            >
+
+                Verificar y crear cuenta
+
+            </button>
+
+            <button
+    type="button"
+    id="reenviar-codigo-registro"
+    class="boton-reenviar-registro"
+>
+    Reenviar código
+</button>
+
+<p
+    id="estado-reenvio-registro"
+    class="estado-reenvio-registro"
+    role="status"
+    aria-live="polite"
+></p>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+
+<!-- =====================================
      MODAL DE RECUPERACIÓN DE CONTRASEÑA
 ===================================== -->
 
@@ -1103,6 +1599,428 @@ $mostrarFormularioLogin = (
 
 
     <script src="js/script.js"></script>
+
+    <script>
+
+// Abrir automáticamente el modal cuando exista
+// un registro pendiente de verificación.
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const modalVerificacion = document.getElementById(
+        "modal-verificacion-registro"
+    );
+
+    const mostrarModal = <?= $mostrarModalVerificacion ? 'true' : 'false' ?>;
+
+    if (modalVerificacion && mostrarModal) {
+
+        modalVerificacion.showModal();
+
+    }
+
+    // Evitar que se cierre accidentalmente con la tecla Escape
+    if (modalVerificacion) {
+
+        modalVerificacion.addEventListener("cancel", function (evento) {
+
+            evento.preventDefault();
+
+        });
+
+    }
+
+});
+
+
+// ============================================
+// VERIFICACIÓN DEL REGISTRO MEDIANTE AJAX
+// ============================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const formulario = document.getElementById(
+        "form-verificacion-registro"
+    );
+
+    const campoCodigo = document.getElementById(
+        "codigo-verificacion"
+    );
+
+    const botonVerificar = document.getElementById(
+        "boton-verificar-registro"
+    );
+
+    const mensaje = document.getElementById(
+        "mensaje-verificacion-registro"
+    );
+
+    // Comprobar que los elementos existan
+    if (
+        !formulario ||
+        !campoCodigo ||
+        !botonVerificar ||
+        !mensaje
+    ) {
+        return;
+    }
+
+    // Permitir únicamente números y máximo seis dígitos
+    campoCodigo.addEventListener("input", function () {
+
+        campoCodigo.value = campoCodigo.value
+            .replace(/\D/g, "")
+            .slice(0, 6);
+
+        mensaje.textContent = "";
+
+    });
+
+    // Procesar el formulario sin recargar la página
+    formulario.addEventListener("submit", async function (evento) {
+
+        evento.preventDefault();
+
+        const codigo = campoCodigo.value.trim();
+
+        // Validar el código antes de enviarlo
+        if (!/^[0-9]{6}$/.test(codigo)) {
+
+            mensaje.textContent =
+                "Introduce los seis dígitos del código.";
+
+            campoCodigo.focus();
+
+            return;
+        }
+
+        // Preparar botón
+        mensaje.textContent = "";
+
+        botonVerificar.disabled = true;
+
+        botonVerificar.textContent = "Verificando...";
+
+        try {
+
+            // Enviar los datos al servidor
+            const respuesta = await fetch(
+                formulario.action,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Accept": "application/json"
+                    },
+
+                    body: new FormData(formulario),
+
+                    credentials: "same-origin"
+                }
+            );
+
+            // Leer respuesta JSON
+            const resultado = await respuesta.json();
+
+            // Comprobar resultado del servidor
+            if (!respuesta.ok || !resultado.ok) {
+
+                mensaje.textContent =
+                    resultado.mensaje ||
+                    "No se pudo verificar el código.";
+
+                // Mostrar los intentos restantes
+                if (
+                    Number.isInteger(resultado.intentos_restantes)
+                ) {
+
+                    mensaje.textContent +=
+                        " Intentos restantes: " +
+                        resultado.intentos_restantes + ".";
+
+                }
+
+                campoCodigo.value = "";
+
+                campoCodigo.focus();
+
+                return;
+            }
+
+            // Cerrar el modal de verificación antes de mostrar SweetAlert2
+
+const modalVerificacion = document.getElementById(
+    "modal-verificacion-registro"
+);
+
+if (modalVerificacion && modalVerificacion.open) {
+
+    modalVerificacion.close();
+
+}
+
+            // Mostrar confirmación de registro exitoso
+            if (typeof Swal !== "undefined") {
+
+                await Swal.fire({
+
+                    icon: "success",
+
+                    title: "¡Cuenta creada!",
+
+                    text: resultado.mensaje,
+
+                    confirmButtonText: "Ir al inicio de sesión",
+
+                    confirmButtonColor: "#123b68",
+
+                    allowOutsideClick: false,
+
+                    allowEscapeKey: false
+
+                });
+
+            } else {
+
+                // Alternativa si SweetAlert2 no está disponible
+                alert(resultado.mensaje);
+
+            }
+
+            // Redirigir al inicio de sesión
+            window.location.href =
+                resultado.redirect || "index.php?form=login";
+
+        } catch (error) {
+
+            console.error(
+                "Error al verificar el registro:",
+                error
+            );
+
+            mensaje.textContent =
+                "No se pudo conectar con el servidor. Inténtalo nuevamente.";
+
+        } finally {
+
+            botonVerificar.disabled = false;
+
+            botonVerificar.textContent =
+                "Verificar y crear cuenta";
+
+        }
+
+    });
+
+});
+
+
+// ============================================
+// REENVÍO DEL CÓDIGO DE VERIFICACIÓN
+// ============================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const botonReenviar = document.getElementById(
+        "reenviar-codigo-registro"
+    );
+
+    const formulario = document.getElementById(
+        "form-verificacion-registro"
+    );
+
+    const estadoReenvio = document.getElementById(
+        "estado-reenvio-registro"
+    );
+
+    const modal = document.getElementById(
+        "modal-verificacion-registro"
+    );
+
+    if (
+        !botonReenviar ||
+        !formulario ||
+        !estadoReenvio
+    ) {
+        return;
+    }
+
+    let temporizadorReenvio = null;
+
+    // Controlar el tiempo de espera
+    function iniciarTemporizador(segundos) {
+
+        if (temporizadorReenvio !== null) {
+
+            clearInterval(temporizadorReenvio);
+
+        }
+
+        let restantes = Math.max(
+            0,
+            Number(segundos) || 0
+        );
+
+        botonReenviar.disabled = restantes > 0;
+
+        function actualizarTiempo() {
+
+            if (restantes <= 0) {
+
+                clearInterval(temporizadorReenvio);
+
+                temporizadorReenvio = null;
+
+                botonReenviar.disabled = false;
+
+                estadoReenvio.textContent =
+                    "Ya puedes solicitar otro código.";
+
+                return;
+            }
+
+            botonReenviar.disabled = true;
+
+            estadoReenvio.textContent =
+                "Podrás solicitar otro código en " +
+                restantes +
+                " segundos.";
+
+            restantes--;
+
+        }
+
+        actualizarTiempo();
+
+        if (restantes >= 0 && botonReenviar.disabled) {
+
+            temporizadorReenvio = setInterval(
+                actualizarTiempo,
+                1000
+            );
+
+        }
+
+    }
+
+    // Aplicar espera inicial cuando se abre el modal
+    if (modal && modal.open) {
+
+        iniciarTemporizador(60);
+
+    }
+
+    // Solicitar un código nuevo
+    botonReenviar.addEventListener("click", async function () {
+
+        const csrf = formulario.querySelector(
+            'input[name="csrf_token"]'
+        );
+
+        if (!csrf || !csrf.value) {
+
+            estadoReenvio.textContent =
+                "No se pudo validar la solicitud. Recarga la página.";
+
+            return;
+
+        }
+
+        botonReenviar.disabled = true;
+
+        estadoReenvio.textContent =
+            "Enviando nuevo código...";
+
+        try {
+
+            const datos = new FormData();
+
+            datos.append(
+                "csrf_token",
+                csrf.value
+            );
+
+            const respuesta = await fetch(
+                "reenviar_codigo_registro.php",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Accept": "application/json"
+                    },
+
+                    body: datos,
+
+                    credentials: "same-origin"
+                }
+            );
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok || !resultado.ok) {
+
+                estadoReenvio.textContent =
+                    resultado.mensaje ||
+                    "No se pudo reenviar el código.";
+
+                // Aplicar espera si el servidor la indica
+                if (
+                    Number.isInteger(resultado.segundos_espera) &&
+                    resultado.segundos_espera > 0
+                ) {
+
+                    iniciarTemporizador(
+                        resultado.segundos_espera
+                    );
+
+                } else {
+
+                    botonReenviar.disabled = false;
+
+                }
+
+                return;
+
+            }
+
+            // Vaciar el campo para introducir el nuevo código
+            const campoCodigo = document.getElementById(
+                "codigo-verificacion"
+            );
+
+            if (campoCodigo) {
+
+                campoCodigo.value = "";
+
+            }
+
+            // Confirmar envío
+            estadoReenvio.textContent =
+                resultado.mensaje;
+
+            // Esperar 60 segundos antes de otro reenvío
+            iniciarTemporizador(60);
+
+        } catch (error) {
+
+            console.error(
+                "Error al reenviar código:",
+                error
+            );
+
+            estadoReenvio.textContent =
+                "No se pudo conectar con el servidor. Inténtalo nuevamente.";
+
+            botonReenviar.disabled = false;
+
+        }
+
+    });
+
+});
+
+
+</script>
 
 </body>
 
