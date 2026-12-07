@@ -3,6 +3,12 @@
 
 session_start();
 
+// Detectar solicitudes AJAX que esperan una respuesta JSON
+$esSolicitudAjax = (
+    isset($_SERVER['HTTP_ACCEPT']) &&
+    strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false
+);
+
 require_once __DIR__ . '/conexion.php';
 require_once __DIR__ . '/servicios/CorreoService.php';
 
@@ -13,7 +19,10 @@ if (empty($_SESSION['csrf_recuperacion'])) {
 
 $mensaje = '';
 $error = '';
+
 $correo = '';
+$correoLocal = '';
+$dominioCorreo = '@gmail.com';
 
 // Procesar solicitud de recuperación
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -30,17 +39,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     } else {
 
-        // Obtener correo
-        $correo = isset($_POST['correo']) && is_string($_POST['correo'])
-            ? trim($_POST['correo'])
-            : '';
+        
+// Obtener la parte escrita del correo
+$correoLocal = isset($_POST['correo_local']) && is_string($_POST['correo_local'])
+    ? trim($_POST['correo_local'])
+    : '';
 
-        // Validar formato
-        if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+// Obtener el dominio seleccionado
+$dominioCorreo = isset($_POST['dominio_correo']) && is_string($_POST['dominio_correo'])
+    ? strtolower(trim($_POST['dominio_correo']))
+    : '';
 
-            $error = 'Introduce una dirección de correo válida.';
+// Dominios permitidos
+$dominiosPermitidos = [
+    '@gmail.com',
+    '@hotmail.com'
+];
 
-        } else {
+// Comprobar que el dominio esté permitido
+if (!in_array($dominioCorreo, $dominiosPermitidos, true)) {
+    $dominioCorreo = '';
+}
+
+// Construir correo completo
+$correo = $correoLocal . $dominioCorreo;
+
+// Validar correo
+if (
+    $correoLocal === '' ||
+    $dominioCorreo === '' ||
+    strlen($correoLocal) > 64 ||
+    !filter_var($correo, FILTER_VALIDATE_EMAIL)
+) {
+
+    $error = 'Introduce una dirección de correo válida.';
+
+} else {
+
 
             // Mensaje genérico para no revelar si una cuenta existe
             $mensaje = 'Si existe una cuenta asociada a ese correo, recibirás un enlace para restablecer tu contraseña. Revisa también tu carpeta de Spam.';
@@ -223,6 +258,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $_SESSION['csrf_recuperacion'] = bin2hex(random_bytes(32));
 }
 
+// Responder en JSON cuando la solicitud venga desde el modal
+if (
+    $_SERVER['REQUEST_METHOD'] === 'POST' &&
+    $esSolicitudAjax
+) {
+
+    header('Content-Type: application/json; charset=utf-8');
+
+    $solicitudCorrecta = ($error === '');
+
+    http_response_code($solicitudCorrecta ? 200 : 400);
+
+    echo json_encode([
+        'ok' => $solicitudCorrecta,
+        'mensaje' => $solicitudCorrecta ? $mensaje : $error,
+        'csrf_token' => $_SESSION['csrf_recuperacion']
+    ], JSON_UNESCAPED_UNICODE);
+
+    exit;
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -312,6 +368,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             font-size: 15px;
             outline-offset: 2px;
         }
+
+
+.correo-control {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    border: 2px solid #315e8b;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.correo-control .correo-local {
+    flex: 1;
+    min-width: 0;
+    width: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+}
+
+.correo-control .dominio-correo {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 45%;
+    padding: 13px 8px;
+    border: none;
+    border-left: 1px solid #dce2e9;
+    border-radius: 0;
+    background: transparent;
+    color: #26394d;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.correo-control input:focus-visible,
+.correo-control select:focus-visible {
+    outline: 2px solid #123b68;
+    outline-offset: -3px;
+}
+
 
         .campo input:focus-visible {
             outline: 2px solid #123b68;
@@ -426,18 +523,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <div class="campo">
 
-                <label for="correo">Correo electrónico</label>
+                
+<label for="correo">Correo electrónico</label>
 
-                <input
-                    type="email"
-                    id="correo"
-                    name="correo"
-                    placeholder="Ingrese su correo electrónico"
-                    autocomplete="email"
-                    maxlength="150"
-                    value="<?= htmlspecialchars($correo, ENT_QUOTES, 'UTF-8') ?>"
-                    required
-                >
+<div class="correo-control">
+
+    <input
+        type="text"
+        id="correo"
+        name="correo_local"
+        class="correo-local"
+        placeholder="Ingrese su correo"
+        maxlength="64"
+        pattern="[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+"
+        autocomplete="email"
+        aria-label="Nombre del correo electrónico"
+        value="<?= htmlspecialchars($correoLocal, ENT_QUOTES, 'UTF-8') ?>"
+        required
+    >
+
+    <select
+        id="dominioCorreo"
+        name="dominio_correo"
+        class="dominio-correo"
+        aria-label="Dominio del correo"
+        required
+    >
+
+        <option value="@gmail.com"
+            <?= $dominioCorreo === '@gmail.com' ? 'selected' : '' ?>>
+            @gmail.com
+        </option>
+
+        <option value="@hotmail.com"
+            <?= $dominioCorreo === '@hotmail.com' ? 'selected' : '' ?>>
+            @hotmail.com
+        </option>
+
+    </select>
+
+</div>
+
 
             </div>
 

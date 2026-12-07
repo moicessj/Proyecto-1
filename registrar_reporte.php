@@ -32,7 +32,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["guardar_reporte"])) {
         // 1. Obtener el id_usuario (y actualizar su departamento si es necesario) a partir de la sesión
         // Nota: Ajusta la columna del WHERE si $_SESSION['usuario'] guarda el correo o el nombre
         // Verificar el rol del usuario en PostgreSQL
-$sqlRol = "SELECT rol
+$sqlRol = "SELECT
+               rol,
+               CASE
+                   WHEN activo IS TRUE THEN 1
+                   ELSE 0
+               END AS activo
            FROM public.usuario
            WHERE id_usuario = :id_usuario
            LIMIT 1";
@@ -43,7 +48,20 @@ $stmtRol->execute([
     ':id_usuario' => $_SESSION['id_usuario']
 ]);
 
-$rolActual = $stmtRol->fetchColumn();
+$datosUsuario = $stmtRol->fetch(PDO::FETCH_ASSOC);
+
+// Comprobar que la cuenta exista y siga activa
+if (!$datosUsuario || (int)$datosUsuario['activo'] !== 1) {
+
+    $_SESSION = [];
+    session_destroy();
+
+    header("Location: index.php?form=login");
+    exit();
+}
+
+// Obtener el rol del usuario
+$rolActual = $datosUsuario['rol'];
 
 // Permitir solamente a los solicitantes registrar reportes
 if ($rolActual !== 'solicitante') {

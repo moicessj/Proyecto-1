@@ -15,7 +15,12 @@ if (!$reporte_id) {
 }
 
 // Obtener el rol del usuario autenticado
-$sqlUser = "SELECT rol
+$sqlUser = "SELECT
+                rol,
+                CASE
+                    WHEN activo IS TRUE THEN 1
+                    ELSE 0
+                END AS activo
             FROM public.usuario
             WHERE id_usuario = :id_usuario
             LIMIT 1";
@@ -26,7 +31,20 @@ $stmtUser->execute([
     ':id_usuario' => $_SESSION['id_usuario']
 ]);
 
-$rolActual = $stmtUser->fetchColumn();
+$datosUsuario = $stmtUser->fetch(PDO::FETCH_ASSOC);
+
+// Comprobar que el usuario exista y su cuenta siga activa
+if (!$datosUsuario || (int)$datosUsuario['activo'] !== 1) {
+
+    $_SESSION = [];
+    session_destroy();
+
+    header("Location: index.php?form=login");
+    exit();
+}
+
+// Obtener el rol del usuario
+$rolActual = $datosUsuario['rol'];
 
 // Consultar quién es el propietario del reporte
 $sqlPropietario = "SELECT usuario_id

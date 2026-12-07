@@ -2593,103 +2593,91 @@ background-color: var(--color-superficie-secundaria);
 }
 
 
-/* Indicadores de ordenamiento */
+/* =========================================
+   INDICADORES DE ORDENAMIENTO
+========================================= */
 
 #tabla-reportes.dataTable thead th.sorting,
 #tabla-reportes.dataTable thead th.sorting_asc,
 #tabla-reportes.dataTable thead th.sorting_desc {
-
     position: relative;
-
     padding-right: 2rem !important;
-
     background-image: none !important;
-
 }
+
+/* Configuración común de las dos flechas */
+
+#tabla-reportes.dataTable thead th.sorting::before,
+#tabla-reportes.dataTable thead th.sorting::after,
+#tabla-reportes.dataTable thead th.sorting_asc::before,
+#tabla-reportes.dataTable thead th.sorting_asc::after,
+#tabla-reportes.dataTable thead th.sorting_desc::before,
+#tabla-reportes.dataTable thead th.sorting_desc::after {
+    content: "" !important;
+    position: absolute;
+    right: 0.75rem;
+    left: auto !important;
+
+    width: 0;
+    height: 0;
+
+    border-left: 0.27rem solid transparent;
+    border-right: 0.27rem solid transparent;
+
+    font-size: 0;
+    line-height: 0;
+
+    transform: none !important;
+    bottom: auto !important;
+
+    opacity: 0.35;
+}
+
+/* Flecha superior */
+
+#tabla-reportes.dataTable thead th.sorting::before,
+#tabla-reportes.dataTable thead th.sorting_asc::before,
+#tabla-reportes.dataTable thead th.sorting_desc::before {
+    top: calc(50% - 0.42rem) !important;
+    border-top: 0 !important;
+    border-bottom: 0.32rem solid #FFFFFF !important;
+}
+
+/* Flecha inferior */
 
 #tabla-reportes.dataTable thead th.sorting::after,
 #tabla-reportes.dataTable thead th.sorting_asc::after,
 #tabla-reportes.dataTable thead th.sorting_desc::after {
-
-    position: absolute;
-
-    right: 0.65rem;
-
-    top: 50%;
-
-    transform: translateY(-50%);
-
-    color: #DCE8F5;
-
-    font-size: 0.85rem;
-
+    top: calc(50% + 0.08rem) !important;
+    border-bottom: 0 !important;
+    border-top: 0.32rem solid #FFFFFF !important;
 }
 
+/* Columnas sin seleccionar */
+
+#tabla-reportes.dataTable thead th.sorting::before,
 #tabla-reportes.dataTable thead th.sorting::after {
+    opacity: 0.85;
+}
 
-    content: "↕";
+/* Orden ascendente: flecha superior activa */
 
+#tabla-reportes.dataTable thead th.sorting_asc::before {
+    opacity: 1;
 }
 
 #tabla-reportes.dataTable thead th.sorting_asc::after {
+    opacity: 0.35;
+}
 
-    content: "↑";
+/* Orden descendente: flecha inferior activa */
 
+#tabla-reportes.dataTable thead th.sorting_desc::before {
+    opacity: 0.35;
 }
 
 #tabla-reportes.dataTable thead th.sorting_desc::after {
-
-    content: "↓";
-
-}
-
-
-/* =========================================
-   FILAS ESPACIOSAS
-========================================= */
-
-#tabla-reportes.dataTable tbody td {
-
-    padding: 1.2rem 1rem !important;
-
-    color: var(--color-texto);
-
-    border-bottom: 1px solid #E4EAF1;
-
-    font-size: 0.9rem;
-
-    line-height: 1.5;
-
-    vertical-align: middle;
-
-}
-
-
-/* Filas alternas */
-
-#tabla-reportes.dataTable.stripe tbody tr.odd,
-#tabla-reportes.dataTable.display tbody tr.odd {
-
-    background-color: #F1F6FC !important;
-
-}
-
-#tabla-reportes.dataTable.stripe tbody tr.even,
-#tabla-reportes.dataTable.display tbody tr.even {
-
-    background-color: #FFFFFF !important;
-
-}
-
-
-/* Efecto al pasar el cursor */
-
-#tabla-reportes.dataTable tbody tr:hover > td {
-
-    background-color: #E4EFFA !important;
-
-    transition: background-color 180ms ease;
-
+    opacity: 1;
 }
 
 
@@ -4263,7 +4251,14 @@ body,
         border-color var(--transicion),
         box-shadow 180ms ease,
         transform 180ms ease;
+        display: flex;
+flex-direction: column;
+align-items: flex-start;
+justify-content: center;
+gap: 0.55rem;
 
+min-height: 9rem;
+padding: 1.5rem;
 }
 
 /* CAMPOS DE FORMULARIO */
@@ -4358,7 +4353,8 @@ body,
 .valor-estadistica {
     display: block;
     color: var(--color-texto-encabezado);
-    font-size: 1.8rem;
+    font-size: 2rem;
+    line-height: 1.2;
     font-weight: 700;
 }
 
@@ -4641,5 +4637,1001 @@ html[data-tema="oscuro"] .tarjeta-resueltos {
 
 .campo-actualizacion textarea::placeholder {
     color: var(--color-texto-secundario);
+    opacity: 1;
+}
+
+/* =========================================
+   MODAL DE GESTIÓN DE USUARIOS
+   MODO CLARO Y OSCURO
+========================================= */
+
+.modal-usuarios {
+
+    width: min(75rem, calc(100% - 2rem));
+
+    max-width: 75rem;
+
+    max-height: calc(100% - 2rem);
+
+}
+
+/* CONTENIDO */
+
+.contenido-modal-usuarios {
+
+    background: var(--color-superficie);
+
+    color: var(--color-texto);
+
+}
+
+/* CONTENEDOR DE LA TABLA */
+
+.tabla-usuarios-contenedor {
+
+    width: 100%;
+
+    max-width: 100%;
+
+    overflow-x: auto;
+
+    border: 1px solid var(--color-borde);
+
+    border-radius: var(--radio-control);
+
+    background: var(--color-superficie);
+
+}
+
+/* CONTROLES DATATABLES */
+
+#modal-usuarios .dataTables_wrapper {
+
+    width: 100%;
+
+    color: var(--color-texto);
+
+    font-size: 0.9rem;
+
+}
+
+/* BUSCADOR Y SELECTOR */
+
+#modal-usuarios .dataTables_wrapper input,
+#modal-usuarios .dataTables_wrapper select {
+
+    padding: 0.55rem 0.7rem;
+
+    color: var(--color-texto);
+
+    background: var(--color-superficie-secundaria);
+
+    border: 1px solid var(--color-borde);
+
+    border-radius: var(--radio-control);
+
+}
+
+/* ENCABEZADOS DE LA TABLA */
+
+#tabla-usuarios.dataTable {
+
+    width: 100% !important;
+
+    margin: 0 !important;
+
+    border-collapse: separate !important;
+
+    border-spacing: 0;
+
+}
+
+#tabla-usuarios.dataTable thead th {
+
+    padding: 1rem;
+
+    color: #FFFFFF;
+
+    background: linear-gradient(
+        135deg,
+        #183153,
+        #2B5A8A
+    );
+
+    border-bottom: none;
+
+    white-space: nowrap;
+
+}
+
+/* FILAS */
+
+#tabla-usuarios.dataTable tbody td {
+
+    padding: 0.9rem 1rem;
+
+    color: var(--color-texto);
+
+    background: var(--color-superficie);
+
+    border-bottom: 1px solid var(--color-borde);
+
+    vertical-align: middle;
+
+}
+
+/* EFECTO AL PASAR EL CURSOR */
+
+#tabla-usuarios.dataTable tbody tr:hover td {
+
+    background: var(--color-hover-superficie);
+
+}
+
+/* INFORMACIÓN DE LA TABLA */
+
+#modal-usuarios .dataTables_info {
+
+    color: var(--color-texto-secundario);
+
+}
+
+/* PAGINACIÓN */
+
+#modal-usuarios .dataTables_paginate .paginate_button {
+
+    color: var(--color-texto) !important;
+
+    background: var(--color-superficie-secundaria) !important;
+
+    border: 1px solid var(--color-borde) !important;
+
+    border-radius: 0.4rem;
+
+}
+
+/* PÁGINA ACTUAL */
+
+#modal-usuarios .dataTables_paginate .paginate_button.current {
+
+    color: #FFFFFF !important;
+
+    background: var(--color-botones) !important;
+
+    border-color: var(--color-botones) !important;
+
+}
+
+/* ADAPTACIÓN A TELÉFONOS */
+
+@media screen and (max-width: 48rem) {
+
+    .modal-usuarios {
+
+        width: calc(100% - 1rem);
+
+        max-height: calc(100% - 1rem);
+
+    }
+
+    .contenido-modal-usuarios {
+
+        padding: 1rem;
+
+    }
+
+}
+
+/* =========================================
+   ESTADOS DE CUENTAS EN DATATABLE
+   MODO CLARO Y OSCURO
+========================================= */
+
+.estado-cuenta {
+
+    display: inline-block;
+
+    padding: 0.4rem 0.7rem;
+
+    border-radius: 2rem;
+
+    font-size: 0.8rem;
+
+    font-weight: 700;
+
+    white-space: nowrap;
+
+}
+
+.estado-cuenta.activa {
+
+    background: #E8F5EC;
+
+    color: #176B45;
+
+}
+
+.estado-cuenta.desactivada {
+
+    background: #FDECEC;
+
+    color: #B42318;
+
+}
+
+/* Adaptación al modo oscuro */
+
+html[data-tema="oscuro"] .estado-cuenta.activa {
+
+    background: #183C2C;
+
+    color: #91D5AA;
+
+}
+
+html[data-tema="oscuro"] .estado-cuenta.desactivada {
+
+    background: #4B2528;
+
+    color: #FFAAA5;
+
+}
+
+/* Texto temporal de la columna acciones */
+
+.usuarios-acciones-pendientes {
+
+    color: var(--color-texto-secundario);
+
+    font-size: 0.8rem;
+
+}
+
+/* =========================================
+   EDICIÓN DE USUARIOS
+   MODO CLARO Y OSCURO
+========================================= */
+
+.modal-editar-usuario {
+
+    width: min(42rem, calc(100% - 2rem));
+
+}
+
+/* FORMULARIO */
+
+.modal-editar-usuario .formulario-reporte {
+
+    margin-top: 1rem;
+
+}
+
+.modal-editar-usuario .grupo-campo small {
+
+    color: var(--color-texto-secundario);
+
+    font-size: 0.8rem;
+
+}
+
+/* BOTONES DEL FORMULARIO */
+
+.acciones-formulario-usuario {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    flex-wrap: wrap;
+
+    gap: 0.75rem;
+
+    margin-top: 0.5rem;
+
+}
+
+.boton-cancelar-usuario {
+
+    padding: 0.85rem 1.25rem;
+
+    color: var(--color-texto);
+
+    background: var(--color-superficie-secundaria);
+
+    border: 1px solid var(--color-borde);
+
+    border-radius: var(--radio-control);
+
+    font-family: inherit;
+
+    font-size: 0.95rem;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+}
+
+.boton-cancelar-usuario:hover {
+
+    background: var(--color-hover-superficie);
+
+}
+
+/* BOTÓN EDITAR DE LA TABLA */
+
+.boton-tabla-usuario {
+
+    padding: 0.5rem 0.8rem;
+
+    color: #FFFFFF;
+
+    background: var(--color-botones);
+
+    border: none;
+
+    border-radius: var(--radio-control);
+
+    font-family: inherit;
+
+    font-size: 0.85rem;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+}
+
+.boton-tabla-usuario:hover {
+
+    background: var(--color-primario);
+
+}
+
+/* ACCESIBILIDAD */
+
+.boton-tabla-usuario:focus-visible,
+.boton-cancelar-usuario:focus-visible {
+
+    outline: 2px solid var(--color-foco);
+
+    outline-offset: 3px;
+
+}
+
+/* TELÉFONOS */
+
+@media screen and (max-width: 48rem) {
+
+    .modal-editar-usuario {
+
+        width: calc(100% - 1rem);
+
+    }
+
+    .acciones-formulario-usuario {
+
+        flex-direction: column-reverse;
+
+    }
+
+    .acciones-formulario-usuario button {
+
+        width: 100%;
+
+    }
+
+}
+
+/* Acciones de la tabla de usuarios */
+.acciones-usuario {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+#tabla-usuarios .boton-tabla-usuario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    padding: 0;
+    border: none;
+    border-radius: 0.5rem;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.icono-accion-usuario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icono-accion-usuario svg {
+    width: 1.35rem;
+    height: 1.35rem;
+    display: block;
+}
+
+/* Icono amarillo para editar */
+.icono-editar-usuario {
+    color: #b77900;
+}
+
+.boton-editar-usuario:hover {
+    background-color: rgba(183, 121, 0, 0.12);
+    transform: scale(1.08);
+}
+
+/* Icono rojo para desactivar */
+.icono-desactivar-usuario {
+    color: #dc2626;
+}
+
+.boton-desactivar-usuario:hover {
+    background-color: rgba(220, 38, 38, 0.12);
+    transform: scale(1.08);
+}
+
+/* Contorno visible al navegar con teclado */
+#tabla-usuarios .boton-tabla-usuario:focus-visible {
+    outline: 2px solid var(--color-primario);
+    outline-offset: 2px;
+}
+
+/* Ajustes para modo oscuro */
+html[data-tema="oscuro"] .icono-editar-usuario {
+    color: #facc15;
+}
+
+html[data-tema="oscuro"] .icono-desactivar-usuario {
+    color: #f87171;
+}
+
+
+/* =========================================
+   SWEETALERT2 - GESTIÓN DE USUARIOS
+========================================= */
+
+/* Colocar las alertas sobre el contenido del modal */
+#modal-usuarios .swal2-container,
+#modal-editar-usuario .swal2-container,
+#modal-crear-admin .swal2-container {
+    position: fixed !important;
+    z-index: 99999 !important;
+}
+
+/* Ventana de la alerta */
+#modal-usuarios .swal-usuarios-popup,
+#modal-editar-usuario .swal-usuarios-popup,
+#modal-crear-admin .swal-usuarios-popup {
+    color: var(--color-texto) !important;
+    background: var(--color-superficie) !important;
+    border: 1px solid var(--color-borde) !important;
+    border-radius: var(--radio-tarjeta) !important;
+    box-shadow: var(--sombra-tarjeta) !important;
+}
+
+/* Título */
+#modal-usuarios .swal-usuarios-titulo,
+#modal-editar-usuario .swal-usuarios-titulo,
+#modal-crear-admin .swal-usuarios-titulo {
+    color: var(--color-texto-encabezado) !important;
+}
+
+/* Mensaje */
+#modal-usuarios .swal-usuarios-texto,
+#modal-editar-usuario .swal-usuarios-texto,
+#modal-crear-admin .swal-usuarios-texto {
+    color: var(--color-texto-secundario) !important;
+}
+
+/* Botón de confirmación */
+#modal-usuarios .swal-usuarios-confirmar,
+#modal-editar-usuario .swal-usuarios-confirmar,
+#modal-crear-admin .swal-usuarios-confirmar {
+    padding: 0.7rem 1.2rem;
+    color: #FFFFFF !important;
+    background: var(--color-botones) !important;
+    border: 1px solid var(--color-botones) !important;
+    border-radius: var(--radio-control);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Botón de cancelar */
+#modal-usuarios .swal-usuarios-cancelar,
+#modal-editar-usuario .swal-usuarios-cancelar,
+#modal-crear-admin .swal-usuarios-cancelar {
+    padding: 0.7rem 1.2rem;
+    color: var(--color-texto) !important;
+    background: var(--color-superficie-secundaria) !important;
+    border: 1px solid var(--color-borde) !important;
+    border-radius: var(--radio-control);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Espaciado de botones */
+#modal-usuarios .swal2-actions,
+#modal-editar-usuario .swal2-actions,
+#modal-crear-admin .swal2-actions {
+    gap: 0.65rem;
+}
+
+
+/* =========================================
+   SWEETALERT2 - CAMBIAR CONTRASEÑA
+========================================= */
+
+/* Contenedor de las alertas */
+
+#modal-cambiar-contrasena .swal2-container {
+
+    position: fixed !important;
+
+    z-index: 99999 !important;
+
+}
+
+/* Ventana de alerta */
+
+#modal-cambiar-contrasena .swal-usuarios-popup {
+
+    color: var(--color-texto) !important;
+
+    background: var(--color-superficie) !important;
+
+    border: 1px solid var(--color-borde) !important;
+
+    border-radius: var(--radio-tarjeta) !important;
+
+    box-shadow: var(--sombra-tarjeta) !important;
+
+}
+
+/* Título */
+
+#modal-cambiar-contrasena .swal-usuarios-titulo {
+
+    color: var(--color-texto-encabezado) !important;
+
+}
+
+/* Mensaje */
+
+#modal-cambiar-contrasena .swal-usuarios-texto {
+
+    color: var(--color-texto-secundario) !important;
+
+}
+
+/* Botón confirmar */
+
+#modal-cambiar-contrasena .swal-usuarios-confirmar {
+
+    padding: 0.7rem 1.2rem;
+
+    color: #FFFFFF !important;
+
+    background: var(--color-botones) !important;
+
+    border: 1px solid var(--color-botones) !important;
+
+    border-radius: var(--radio-control);
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+}
+
+/* =========================================
+   ESPACIADO DE LA DATATABLE DE USUARIOS
+========================================= */
+
+/* Dar espacio al contenido del modal */
+#modal-usuarios .contenido-modal-usuarios {
+    padding: 1.5rem !important;
+}
+
+/* Separar la tabla de los bordes */
+#modal-usuarios .tabla-usuarios-contenedor {
+    width: 100%;
+    margin-top: 1rem;
+    padding: 0.75rem !important;
+    box-sizing: border-box;
+}
+
+/* Espacio interior de los controles de DataTables */
+#modal-usuarios .dataTables_wrapper {
+    width: 100%;
+    padding: 0.5rem 0.75rem 1rem !important;
+    box-sizing: border-box;
+}
+
+/* Buscador y selector de cantidad */
+#modal-usuarios .dataTables_wrapper .dataTables_length,
+#modal-usuarios .dataTables_wrapper .dataTables_filter {
+    padding: 0.35rem 0.25rem;
+    margin-bottom: 1rem;
+}
+
+/* Separación entre el texto y los bordes de las celdas */
+#modal-usuarios #tabla-usuarios.dataTable thead th,
+#modal-usuarios #tabla-usuarios.dataTable tbody td {
+    padding: 0.95rem 1rem !important;
+}
+
+/* Información inferior */
+#modal-usuarios .dataTables_wrapper .dataTables_info {
+    padding: 1rem 0.25rem 0.25rem !important;
+}
+
+/* Paginación */
+#modal-usuarios .dataTables_wrapper .dataTables_paginate {
+    margin-top: 0.5rem;
+    padding: 0.75rem 0.25rem 0.25rem !important;
+}
+
+/* Adaptación a teléfonos */
+@media screen and (max-width: 48rem) {
+
+    #modal-usuarios .contenido-modal-usuarios {
+        padding: 1rem !important;
+    }
+
+    #modal-usuarios .tabla-usuarios-contenedor {
+        padding: 0.5rem !important;
+    }
+
+    #modal-usuarios .dataTables_wrapper {
+        padding: 0.5rem !important;
+    }
+
+    #modal-usuarios #tabla-usuarios.dataTable thead th,
+    #modal-usuarios #tabla-usuarios.dataTable tbody td {
+        padding: 0.75rem !important;
+    }
+}
+
+/* =========================================
+   MODAL CREAR ADMINISTRADOR
+========================================= */
+
+.modal-crear-admin {
+    width: min(42rem, calc(100% - 2rem));
+}
+
+.ayuda-contrasena-admin {
+    display: block;
+    margin-top: 0.35rem;
+    color: var(--color-texto-secundario);
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.modal-crear-admin .formulario-reporte {
+    gap: 1rem;
+}
+
+
+/* =========================================
+   TABLA DE USUARIOS
+   DISEÑO VISUAL COMO LA TABLA DE REPORTES
+========================================= */
+
+/* ENCABEZADOS */
+
+#modal-usuarios #tabla-usuarios.dataTable thead th {
+
+    padding: 1.15rem 1rem !important;
+
+    color: var(--color-texto-encabezado) !important;
+
+    background: var(--color-superficie) !important;
+
+    border: none !important;
+
+    border-bottom: 1px solid var(--color-borde) !important;
+
+    font-size: 0.86rem;
+
+    font-weight: 700;
+
+    text-align: left;
+
+    white-space: nowrap;
+}
+
+/* FILAS ESPACIOSAS */
+
+#modal-usuarios #tabla-usuarios.dataTable tbody td {
+
+    padding: 1.2rem 1rem !important;
+
+    color: var(--color-texto);
+
+    border-bottom: 1px solid var(--color-borde);
+
+    font-size: 0.9rem;
+
+    line-height: 1.5;
+
+    vertical-align: middle;
+}
+
+/* FILAS ALTERNAS: AZUL CLARO */
+
+#modal-usuarios #tabla-usuarios.dataTable.display tbody tr.odd > td {
+
+    background-color: var(--color-superficie-secundaria) !important;
+}
+
+/* FILAS ALTERNAS: BLANCAS */
+
+#modal-usuarios #tabla-usuarios.dataTable.display tbody tr.even > td {
+
+    background-color: var(--color-superficie) !important;
+}
+
+/* EFECTO AL PASAR EL CURSOR */
+
+#modal-usuarios #tabla-usuarios.dataTable tbody tr:hover > td {
+
+    background-color: var(--color-hover-superficie) !important;
+
+    transition: background-color 180ms ease;
+}
+
+
+/* =========================================
+   CAMPO DE CORREO UNIFICADO
+   MODAL CREAR ADMINISTRADOR
+========================================= */
+
+#modal-crear-admin .correo-control {
+
+    display: flex !important;
+    flex-direction: row;
+
+    align-items: stretch;
+
+    width: 100%;
+
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-control);
+
+    background: var(--color-superficie-secundaria);
+
+    overflow: hidden;
+
+    box-sizing: border-box;
+
+}
+
+/* CAMPO DE ESCRITURA */
+
+#modal-crear-admin .correo-control > input.correo-local {
+
+    flex: 1 1 auto;
+
+    width: 0 !important;
+    min-width: 0;
+    max-width: none;
+
+    margin: 0 !important;
+
+    border: none !important;
+    border-radius: 0 !important;
+
+    background: transparent !important;
+
+    box-shadow: none !important;
+
+}
+
+/* SELECTOR DE DOMINIO */
+
+#modal-crear-admin .correo-control > select.dominio-correo {
+
+    flex: 0 0 10rem;
+
+    width: 10rem !important;
+
+    min-width: 0;
+
+    margin: 0 !important;
+
+    border: none !important;
+    border-left: 1px solid var(--color-borde) !important;
+
+    border-radius: 0 !important;
+
+    background: transparent !important;
+
+    box-shadow: none !important;
+
+    cursor: pointer;
+
+}
+
+/* ENFOQUE DEL CAMPO COMPLETO */
+
+#modal-crear-admin .correo-control:focus-within {
+
+    border-color: var(--color-foco);
+
+    outline: 2px solid var(--color-foco);
+    outline-offset: 2px;
+
+}
+
+/* EVITAR CONTORNOS INDIVIDUALES */
+
+#modal-crear-admin .correo-control input:focus,
+#modal-crear-admin .correo-control select:focus {
+
+    outline: none !important;
+
+    box-shadow: none !important;
+
+}
+
+/* ADAPTACIÓN PARA TELÉFONOS */
+
+@media screen and (max-width: 480px) {
+
+    #modal-crear-admin .correo-control > select.dominio-correo {
+
+        flex-basis: 8.5rem;
+
+        width: 8.5rem !important;
+
+    }
+
+}
+
+/* =========================================
+   ESTILO UNIFICADO DE DATATABLES
+   TABLA DE REPORTES Y USUARIOS
+========================================= */
+
+/* ENCABEZADOS */
+
+#tabla-reportes.dataTable thead th,
+#tabla-usuarios.dataTable thead th {
+
+    position: relative;
+
+    padding: 1.15rem 2rem 1.15rem 1rem !important;
+
+    color: var(--color-texto) !important;
+
+    background: var(--color-superficie) !important;
+    background-image: none !important;
+
+    border: none !important;
+    border-bottom: 1px solid var(--color-borde) !important;
+
+    box-shadow: none !important;
+    text-shadow: none !important;
+
+    font-size: 0.9rem;
+    font-weight: 700;
+
+    text-align: left;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   FLECHAS DE ORDENAMIENTO
+========================================= */
+
+#tabla-reportes.dataTable thead th.sorting::before,
+#tabla-reportes.dataTable thead th.sorting::after,
+#tabla-reportes.dataTable thead th.sorting_asc::before,
+#tabla-reportes.dataTable thead th.sorting_asc::after,
+#tabla-reportes.dataTable thead th.sorting_desc::before,
+#tabla-reportes.dataTable thead th.sorting_desc::after,
+
+#tabla-usuarios.dataTable thead th.sorting::before,
+#tabla-usuarios.dataTable thead th.sorting::after,
+#tabla-usuarios.dataTable thead th.sorting_asc::before,
+#tabla-usuarios.dataTable thead th.sorting_asc::after,
+#tabla-usuarios.dataTable thead th.sorting_desc::before,
+#tabla-usuarios.dataTable thead th.sorting_desc::after {
+
+    content: "" !important;
+
+    position: absolute;
+
+    right: 0.7rem;
+    left: auto !important;
+
+    display: block !important;
+
+    width: 0;
+    height: 0;
+
+    border-left: 0.25rem solid transparent !important;
+    border-right: 0.25rem solid transparent !important;
+
+    font-size: 0;
+    line-height: 0;
+
+    transform: none !important;
+
+    opacity: 0.3;
+}
+
+
+/* FLECHA SUPERIOR */
+
+#tabla-reportes.dataTable thead th.sorting::before,
+#tabla-reportes.dataTable thead th.sorting_asc::before,
+#tabla-reportes.dataTable thead th.sorting_desc::before,
+
+#tabla-usuarios.dataTable thead th.sorting::before,
+#tabla-usuarios.dataTable thead th.sorting_asc::before,
+#tabla-usuarios.dataTable thead th.sorting_desc::before {
+
+    top: calc(50% - 0.4rem) !important;
+
+    border-top: 0 !important;
+    border-bottom: 0.3rem solid var(--color-texto-secundario) !important;
+
+}
+
+
+/* FLECHA INFERIOR */
+
+#tabla-reportes.dataTable thead th.sorting::after,
+#tabla-reportes.dataTable thead th.sorting_asc::after,
+#tabla-reportes.dataTable thead th.sorting_desc::after,
+
+#tabla-usuarios.dataTable thead th.sorting::after,
+#tabla-usuarios.dataTable thead th.sorting_asc::after,
+#tabla-usuarios.dataTable thead th.sorting_desc::after {
+
+    top: calc(50% + 0.08rem) !important;
+
+    border-bottom: 0 !important;
+    border-top: 0.3rem solid var(--color-texto-secundario) !important;
+
+}
+
+
+/* ORDEN ASCENDENTE */
+
+#tabla-reportes.dataTable thead th.sorting_asc::before,
+#tabla-usuarios.dataTable thead th.sorting_asc::before {
+
+    opacity: 1;
+}
+
+#tabla-reportes.dataTable thead th.sorting_asc::after,
+#tabla-usuarios.dataTable thead th.sorting_asc::after {
+
+    opacity: 0.2;
+}
+
+
+/* ORDEN DESCENDENTE */
+
+#tabla-reportes.dataTable thead th.sorting_desc::before,
+#tabla-usuarios.dataTable thead th.sorting_desc::before {
+
+    opacity: 0.2;
+}
+
+#tabla-reportes.dataTable thead th.sorting_desc::after,
+#tabla-usuarios.dataTable thead th.sorting_desc::after {
+
     opacity: 1;
 }

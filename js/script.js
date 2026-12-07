@@ -417,3 +417,231 @@ campo.input.addEventListener("input", function () {
 
 });
 
+
+/* =========================================
+   MODAL DE RECUPERACIÓN DE CONTRASEÑA
+========================================= */
+
+// Obtener los elementos
+const modalRecuperacion = document.getElementById(
+    "modal-recuperacion"
+);
+
+const botonAbrirRecuperacion = document.getElementById(
+    "abrir-modal-recuperacion"
+);
+
+const botonCerrarRecuperacion = document.getElementById(
+    "cerrar-modal-recuperacion"
+);
+
+const botonCancelarRecuperacion = document.getElementById(
+    "cancelar-recuperacion"
+);
+
+
+// Comprobar que existan los elementos
+if (
+    modalRecuperacion &&
+    botonAbrirRecuperacion
+) {
+
+    // ABRIR EL MODAL
+    botonAbrirRecuperacion.addEventListener("click", function () {
+
+        modalRecuperacion.showModal();
+
+        botonAbrirRecuperacion.setAttribute(
+            "aria-expanded",
+            "true"
+        );
+
+    });
+
+
+    // CERRAR CON LA X
+    if (botonCerrarRecuperacion) {
+
+        botonCerrarRecuperacion.addEventListener("click", function () {
+
+            modalRecuperacion.close();
+
+        });
+
+    }
+
+
+    // CERRAR CON EL BOTÓN CANCELAR
+    if (botonCancelarRecuperacion) {
+
+        botonCancelarRecuperacion.addEventListener("click", function () {
+
+            modalRecuperacion.close();
+
+        });
+
+    }
+
+
+    // CERRAR AL HACER CLIC FUERA DEL MODAL
+    modalRecuperacion.addEventListener("click", function (event) {
+
+        if (event.target === modalRecuperacion) {
+
+            modalRecuperacion.close();
+
+        }
+
+    });
+
+
+    // RESTABLECER EL ESTADO AL CERRAR
+    modalRecuperacion.addEventListener("close", function () {
+
+        botonAbrirRecuperacion.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+        botonAbrirRecuperacion.focus();
+
+    });
+
+}
+
+
+/* =========================================
+   ENVÍO DEL FORMULARIO DE RECUPERACIÓN
+========================================= */
+
+// Obtener los elementos
+const formularioRecuperacion = document.getElementById(
+    "form-recuperacion"
+);
+
+const mensajeRecuperacion = document.getElementById(
+    "mensaje-modal-recuperacion"
+);
+
+const botonEnviarRecuperacion = document.getElementById(
+    "enviar-recuperacion"
+);
+
+
+// Comprobar que existan los elementos
+if (
+    formularioRecuperacion &&
+    mensajeRecuperacion &&
+    botonEnviarRecuperacion
+) {
+
+    formularioRecuperacion.addEventListener(
+        "submit",
+        async function (evento) {
+
+            // Evitar que el navegador abandone index.php
+            evento.preventDefault();
+
+            // Limpiar mensajes anteriores
+            mensajeRecuperacion.textContent = "";
+
+            mensajeRecuperacion.classList.remove(
+                "mensaje-exito",
+                "mensaje-error"
+            );
+
+            // Guardar el texto original del botón
+            const textoOriginal = botonEnviarRecuperacion.textContent;
+
+            // Desactivar el botón mientras se procesa
+            botonEnviarRecuperacion.disabled = true;
+
+            botonEnviarRecuperacion.textContent = "Enviando...";
+
+            try {
+
+                // Enviar los datos al archivo PHP
+                const respuesta = await fetch(
+                    formularioRecuperacion.action,
+                    {
+                        method: "POST",
+
+                        body: new FormData(formularioRecuperacion),
+
+                        headers: {
+                            "Accept": "application/json"
+                        },
+
+                        credentials: "same-origin"
+                    }
+                );
+
+                // Interpretar la respuesta JSON
+                const resultado = await respuesta.json();
+
+
+                // Actualizar el token CSRF
+                const campoToken = formularioRecuperacion.querySelector(
+                    'input[name="csrf_token"]'
+                );
+
+                if (campoToken && resultado.csrf_token) {
+
+                    campoToken.value = resultado.csrf_token;
+
+                }
+
+
+                // Comprobar si la solicitud fue correcta
+                if (!respuesta.ok || !resultado.ok) {
+
+                    mensajeRecuperacion.textContent =
+                        resultado.mensaje ||
+                        "No se pudo procesar la solicitud.";
+
+                    mensajeRecuperacion.classList.add(
+                        "mensaje-error"
+                    );
+
+                    return;
+
+                }
+
+
+                // Mostrar el mensaje de confirmación
+                mensajeRecuperacion.textContent =
+                    resultado.mensaje;
+
+                mensajeRecuperacion.classList.add(
+                    "mensaje-exito"
+                );
+
+
+            } catch (error) {
+
+                console.error(
+                    "Error al solicitar la recuperación:",
+                    error
+                );
+
+                mensajeRecuperacion.textContent =
+                    "No fue posible comunicarse con el servidor. Inténtalo nuevamente.";
+
+                mensajeRecuperacion.classList.add(
+                    "mensaje-error"
+                );
+
+
+            } finally {
+
+                // Restaurar el botón
+                botonEnviarRecuperacion.disabled = false;
+
+                botonEnviarRecuperacion.textContent = textoOriginal;
+
+            }
+
+        }
+    );
+
+}

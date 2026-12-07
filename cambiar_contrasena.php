@@ -3,6 +3,12 @@
 
 session_start();
 
+// Detectar solicitudes AJAX enviadas desde el modal
+$esSolicitudAjax = (
+    isset($_SERVER['HTTP_ACCEPT']) &&
+    strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false
+);
+
 // Comprobar que el usuario tenga una sesión iniciada
 if (!isset($_SESSION['id_usuario'])) {
     header('Location: index.php?form=login');
@@ -27,11 +33,16 @@ $exito = false;
 try {
 
     $consultaUsuario = $conexion->prepare(
-        "SELECT contrasena
-         FROM public.usuario
-         WHERE id_usuario = :id_usuario
-         LIMIT 1"
-    );
+    "SELECT
+        contrasena,
+        CASE
+            WHEN activo IS TRUE THEN 1
+            ELSE 0
+        END AS activo
+     FROM public.usuario
+     WHERE id_usuario = :id_usuario
+     LIMIT 1"
+);
 
     $consultaUsuario->execute([
         'id_usuario' => $_SESSION['id_usuario']
@@ -39,14 +50,15 @@ try {
 
     $usuarioActual = $consultaUsuario->fetch(PDO::FETCH_ASSOC);
 
-    // Si la cuenta ya no existe, cerrar la sesión
-    if (!$usuarioActual) {
-        $_SESSION = [];
-        session_destroy();
+    // Si la cuenta no existe o está desactivada, cerrar la sesión
+if (!$usuarioActual || (int)$usuarioActual['activo'] !== 1) {
 
-        header('Location: index.php?form=login');
-        exit;
-    }
+    $_SESSION = [];
+    session_destroy();
+
+    header('Location: index.php?form=login');
+    exit;
+}
 
 } catch (Throwable $e) {
 
@@ -233,6 +245,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// =========================================
+// RESPUESTA PARA EL MODAL MEDIANTE AJAX
+// =========================================
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $esSolicitudAjax) {
+
+    // Código HTTP según el resultado
+    http_response_code($exito ? 200 : 400);
+
+    // Indicar que la respuesta será JSON
+    header('Content-Type: application/json; charset=utf-8');
+
+    // Enviar resultado al JavaScript
+    echo json_encode([
+        'ok' => $exito,
+        'mensaje' => $exito
+            ? 'Tu contraseña se ha cambiado correctamente.'
+            : $error,
+
+        // Devolver el token renovado
+        'csrf_token' => $_SESSION['csrf_cambiar_contrasena'] ?? null
+
+    ], JSON_UNESCAPED_UNICODE);
+
+    exit;
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -246,6 +285,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <title>Cambiar contraseña - IVSS</title>
 
+    <!-- Recuperar el tema antes de cargar los estilos -->
+<script>
+(function () {
+    try {
+        const temaGuardado = localStorage.getItem("ivss-tema");
+
+        if (temaGuardado === "oscuro") {
+            document.documentElement.setAttribute("data-tema", "oscuro");
+        }
+    } catch (error) {
+        // Si el almacenamiento no está disponible,
+        // se utilizará el modo claro predeterminado.
+    }
+})();
+</script>
+
     <link rel="icon" type="image/png" href="imagenes/logo.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -255,6 +310,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
+
+/* =========================================
+   COLORES DEL FORMULARIO - MODO CLARO
+========================================= */
+
+:root {
+    color-scheme: light;
+
+    --fondo-pagina: #F4F7FB;
+    --fondo-tarjeta: #FFFFFF;
+
+    --texto-principal: #1E293B;
+    --texto-secundario: #526174;
+    --texto-encabezado: #183153;
+
+    --borde: #D8E1EC;
+    --borde-campo: #315e8b;
+
+    --color-boton: #244A73;
+    --color-boton-hover: #183153;
+
+    --fondo-error: #FDECEC;
+    --texto-error: #B42318;
+    --borde-error: #e4b4b4;
+
+    --fondo-exito: #E8F5EC;
+    --texto-exito: #176B45;
+    --borde-exito: #a8d5b6;
+}
+
+
+/* =========================================
+   COLORES DEL FORMULARIO - MODO OSCURO
+========================================= */
+
+html[data-tema="oscuro"] {
+    color-scheme: dark;
+
+    --fondo-pagina: #0D1726;
+    --fondo-tarjeta: #152338;
+
+    --texto-principal: #EAF1FA;
+    --texto-secundario: #B7C4D6;
+    --texto-encabezado: #DCE8F5;
+
+    --borde: #334861;
+    --borde-campo: #79A9D4;
+
+    --color-boton: #356C9B;
+    --color-boton-hover: #2B5A8A;
+
+    --fondo-error: #4B2528;
+    --texto-error: #FFAAA5;
+    --borde-error: #8D454A;
+
+    --fondo-exito: #183C2C;
+    --texto-exito: #91D5AA;
+    --borde-exito: #32664A;
+}
 
         * {
             box-sizing: border-box;
@@ -267,7 +381,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             align-items: center;
             justify-content: center;
             padding: 20px;
-            background: #f3f5f8;
+            background: var(--fondo-pagina);
+color: var(--texto-principal);
             font-family: 'Montserrat', sans-serif;
         }
 
@@ -275,9 +390,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             width: 100%;
             max-width: 460px;
             padding: 35px;
-            background: #ffffff;
+            background: var(--fondo-tarjeta);
+border: 1px solid var(--borde);
             border-radius: 12px;
-            border: 1px solid #dce2e9;
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.07);
         }
 
@@ -292,12 +407,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .encabezado h2 {
-            color: #123b68;
+            color: var(--texto-encabezado);
             margin-bottom: 10px;
         }
 
         .encabezado p {
-            color: #687586;
+            color: var(--texto-secundario);
             font-size: 14px;
             line-height: 1.6;
         }
@@ -309,7 +424,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .campo label {
             display: block;
             margin-bottom: 9px;
-            color: #26394d;
+            color: var(--texto-principal);
             font-weight: 600;
             font-size: 14px;
         }
@@ -317,9 +432,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .campo input {
             width: 100%;
             padding: 13px;
-            border: 2px solid #315e8b;
+            border: 2px solid var(--borde-campo);
             border-radius: 6px;
             font-size: 15px;
+            color: var(--texto-principal);
+background: var(--fondo-tarjeta);
         }
 
         .campo input:focus-visible {
@@ -330,7 +447,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .requisitos {
             display: block;
             margin-top: 9px;
-            color: #687586;
+            color: var(--texto-secundario);
             font-size: 12px;
             line-height: 1.6;
         }
@@ -340,7 +457,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             padding: 14px;
             border: none;
             border-radius: 6px;
-            background: #123b68;
+            background: var(--color-boton);
             color: #ffffff;
             font-size: 15px;
             font-weight: 600;
@@ -348,7 +465,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .boton:hover {
-            background: #0d2c50;
+            background: var(--color-boton-hover);
         }
 
         .mensaje {
@@ -360,22 +477,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .mensaje-error {
-            background: #fff0f0;
-            color: #a32222;
-            border: 1px solid #e4b4b4;
+            background: var(--fondo-error);
+color: var(--texto-error);
+border: 1px solid var(--borde-error);
         }
 
         .mensaje-exito {
-            background: #e9f5ee;
-            color: #24643b;
-            border: 1px solid #a8d5b6;
+            background: var(--fondo-exito);
+color: var(--texto-exito);
+border: 1px solid var(--borde-exito);
         }
 
         .volver {
             display: block;
             margin-top: 23px;
             text-align: center;
-            color: #123b68;
+            color: var(--texto-encabezado);
             font-size: 14px;
             font-weight: 600;
             text-decoration: none;
@@ -526,6 +643,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
     </main>
+
+<script src="script_pagina/script2.js" defer></script>
 
 </body>
 

@@ -7,6 +7,11 @@ $mensajeContrasena = $_SESSION["mensaje_contrasena"] ?? "";
 unset($_SESSION["mensaje_contrasena"]);
 require_once __DIR__ . "/conexion.php";
 
+// Token CSRF para el formulario de recuperación
+if (empty($_SESSION['csrf_recuperacion'])) {
+    $_SESSION['csrf_recuperacion'] = bin2hex(random_bytes(32));
+}
+
 // Recuperar mensajes temporales
 $mensajeRegistro = $_SESSION["mensaje_registro"] ?? "";
 $tipoMensajeRegistro = $_SESSION["tipo_mensaje_registro"] ?? "";
@@ -356,7 +361,16 @@ $correoLogin = $correoLocalLogin . $dominioCorreoLogin;
     ) {
 
         $consulta = $conexion->prepare(
-    "SELECT id_usuario, \"nombre_Completo\", correo, contrasena, rol
+    "SELECT
+        id_usuario,
+        \"nombre_Completo\",
+        correo,
+        contrasena,
+        rol,
+        CASE
+            WHEN activo IS TRUE THEN 1
+            ELSE 0
+        END AS activo
      FROM public.usuario
      WHERE correo = :correo"
 );
@@ -379,6 +393,10 @@ if (!$usuario) {
 } elseif (!password_verify($contrasenaLogin, $usuario["contrasena"])) {
 
     $erroresLogin["contrasena"] = "La contraseña es incorrecta.";
+
+} elseif ((int)$usuario["activo"] !== 1) {
+
+    $erroresLogin["correo"] = "Esta cuenta está desactivada. Contacta con un administrador.";
 
 } elseif (!in_array($usuario["rol"], ["solicitante", "administrador"], true)) {
 
@@ -759,7 +777,7 @@ $mostrarFormularioLogin = (
     class="logo-bienvenida"
 >
 
-                <h2>¡Bienvenido de nuevo!</h2>
+                <h2>¡Bienvenido!</h2>
 
                 <p>
                     <strong>
@@ -782,7 +800,7 @@ $mostrarFormularioLogin = (
                 <div class="icons">
                 </div>
 
-                <p><strong>Iniciar sesión con una cuenta</strong></p>
+                <p><strong>Entra con tu cuenta</strong></p>
 
                 <p
                     class="form-message <?= $tipoMensajeRegistro === "success" ? "visible success" : "" ?>"
@@ -944,26 +962,22 @@ $mostrarFormularioLogin = (
                     </div>
 
 
-<a
-    href="recuperar_contrasena.php"
-    style="
-        display: block;
-        text-align: center;
-        margin: 0 0 18px;
-        color: #123b68;
-        font-size: 0.9rem;
-        font-weight: 600;
-        text-decoration: none;
-    "
+<button
+    type="button"
+    id="abrir-modal-recuperacion"
+    class="enlace-recuperacion"
+    aria-haspopup="dialog"
+    aria-controls="modal-recuperacion"
+    aria-expanded="false"
 >
     ¿Olvidaste tu contraseña?
-</a>
+</button>
 
 
                     <input
                         type="submit"
                         name="iniciar_sesion"
-                        value="Iniciar sesion"
+                        value="Entrar"
                     >
 
                 </form>
@@ -973,6 +987,120 @@ $mostrarFormularioLogin = (
         </div>
 
     </div>
+
+
+<!-- =====================================
+     MODAL DE RECUPERACIÓN DE CONTRASEÑA
+===================================== -->
+
+<dialog
+    id="modal-recuperacion"
+    class="modal-recuperacion"
+    aria-labelledby="titulo-modal-recuperacion"
+>
+    <div class="contenido-modal-recuperacion">
+
+        <div class="encabezado-modal-recuperacion">
+
+            <div>
+                <h2 id="titulo-modal-recuperacion">
+                    Recuperar contraseña
+                </h2>
+
+                <p>
+                    Introduce el correo electrónico asociado a tu cuenta.
+                    Te enviaremos un enlace para restablecer tu contraseña.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                id="cerrar-modal-recuperacion"
+                class="cerrar-modal-recuperacion"
+                aria-label="Cerrar ventana"
+            >
+                &times;
+            </button>
+
+        </div>
+
+        <form
+            id="form-recuperacion"
+            action="recuperar_contrasena.php"
+            method="POST"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?= htmlspecialchars($_SESSION['csrf_recuperacion'], ENT_QUOTES, 'UTF-8') ?>"
+            >
+
+            <div class="campo-recuperacion">
+
+                <label for="correo-local-recuperacion">
+                    Correo electrónico
+                </label>
+
+                <div class="correo-control-recuperacion">
+
+                    <input
+                        type="text"
+                        id="correo-local-recuperacion"
+                        name="correo_local"
+                        placeholder="Ingrese su correo"
+                        maxlength="64"
+                        pattern="[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+"
+                        autocomplete="email"
+                        required
+                    >
+
+                    <select
+                        id="dominio-correo-recuperacion"
+                        name="dominio_correo"
+                        aria-label="Dominio del correo"
+                        required
+                    >
+                        <option value="@gmail.com">@gmail.com</option>
+                        <option value="@hotmail.com">@hotmail.com</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+            <p class="ayuda-modal-recuperacion">
+                El enlace tendrá una validez de 30 minutos y solamente
+                podrá utilizarse una vez.
+            </p>
+
+            <p
+                id="mensaje-modal-recuperacion"
+                class="mensaje-modal-recuperacion"
+                role="status"
+                aria-live="polite"
+            ></p>
+
+            <div class="acciones-modal-recuperacion">
+
+                <button type="submit" id="enviar-recuperacion">
+                    Enviar enlace de recuperación
+                </button>
+
+                <button
+                    type="button"
+                    id="cancelar-recuperacion"
+                >
+                    Cancelar
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</dialog>
+
 
     <script src="js/script.js"></script>
 

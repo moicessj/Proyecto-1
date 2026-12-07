@@ -16,10 +16,16 @@ $error_consulta = '';
 
 try {
 
-    $sqlUser = "SELECT id_usuario, rol
-                FROM public.usuario
-                WHERE id_usuario = :id_usuario
-                LIMIT 1";
+    $sqlUser = "SELECT
+                id_usuario,
+                rol,
+                CASE
+                    WHEN activo IS TRUE THEN 1
+                    ELSE 0
+                END AS activo
+            FROM public.usuario
+            WHERE id_usuario = :id_usuario
+            LIMIT 1";
 
     $stmtUser = $conexion->prepare($sqlUser);
 
@@ -28,6 +34,19 @@ $stmtUser->execute([
 ]);
 
 $datosUser = $stmtUser->fetch(PDO::FETCH_ASSOC);
+// Comprobar que la cuenta siga activa
+if (!$datosUser || (int)$datosUser['activo'] !== 1) {
+
+    // Eliminar los datos de la sesión
+    $_SESSION = [];
+
+    // Destruir la sesión
+    session_destroy();
+
+    // Regresar al inicio de sesión
+    header("Location: index.php?form=login");
+    exit();
+}
     if ($datosUser) {
        $usuario_id = $datosUser['id_usuario'];
 $rol_usuario = $datosUser['rol'];
@@ -39,6 +58,12 @@ if (!in_array($rol_usuario, ['solicitante', 'administrador'], true)) {
 
     // Guardar el rol en la sesión correctamente
     $_SESSION['rol'] = $rol_usuario;
+
+    // Crear protección CSRF para cambiar contraseña
+if (empty($_SESSION['csrf_cambiar_contrasena'])) {
+    $_SESSION['csrf_cambiar_contrasena'] = bin2hex(random_bytes(32));
+}
+
 
     // A partir de aquí continúa el código normal para listar reportes y estadísticas...
 
@@ -216,6 +241,39 @@ if ($rol_usuario === 'administrador') {
             </a>
         </li>
 
+        <?php if ($rol_usuario === 'administrador'): ?>
+
+    <li>
+
+        <button
+            type="button"
+            id="abrir-modal-usuarios"
+            class="boton-nav-reporte"
+            aria-haspopup="dialog"
+            aria-controls="modal-usuarios"
+            aria-expanded="false">
+
+            Usuarios
+
+        </button>
+
+    </li>
+
+    <li>
+    <button
+        type="button"
+        id="abrir-modal-crear-admin"
+        class="boton-nav-reporte"
+        aria-haspopup="dialog"
+        aria-controls="modal-crear-admin"
+        aria-expanded="false">
+
+        Crear administrador
+
+    </button>
+</li>
+
+<?php endif; ?>
 
         <!-- NUEVO REPORTE -->
 
@@ -325,13 +383,23 @@ if ($rol_usuario === 'administrador') {
             
 <!-- CAMBIAR CONTRASEÑA -->
 
-<a href="cambiar_contrasena.php" class="opcion-menu">
+<button
+    type="button"
+    id="abrir-modal-cambiar-contrasena"
+    class="opcion-menu"
+    aria-haspopup="dialog"
+    aria-controls="modal-cambiar-contrasena"
+    aria-expanded="false">
 
     <span class="icono-opcion">⚿</span>
 
     <span>Cambiar contraseña</span>
 
-</a>
+</button>
+
+  
+
+
 
 
             <!-- CERRAR SESIÓN -->
@@ -575,6 +643,598 @@ if ($rol_usuario === 'administrador') {
 
 <?php endif; ?>
 
+<?php if ($rol_usuario === 'administrador'): ?>
+
+    <?php
+// Crear protección CSRF para la gestión de usuarios
+if (empty($_SESSION['csrf_gestion_usuarios'])) {
+    $_SESSION['csrf_gestion_usuarios'] = bin2hex(random_bytes(32));
+}
+?>
+<!-- =====================================
+     MODAL DE GESTIÓN DE USUARIOS
+===================================== -->
+
+<dialog
+    id="modal-usuarios"
+    class="modal-reporte modal-usuarios"
+    aria-labelledby="titulo-modal-usuarios">
+
+    <div class="contenido-modal-reporte contenido-modal-usuarios">
+
+        <!-- ENCABEZADO -->
+
+        <div class="encabezado-modal-reporte">
+
+            <div class="encabezado-formulario">
+
+                <h3 id="titulo-modal-usuarios">
+                    Gestión de usuarios
+                </h3>
+
+                <p>
+                    Consulta y administra las cuentas registradas
+                    en el Sistema de Mesa de Ayuda IVSS.
+                </p>
+
+            </div>
+
+            <!-- BOTÓN CERRAR -->
+
+            <button
+                type="button"
+                id="cerrar-modal-usuarios"
+                class="boton-cerrar-modal"
+                aria-label="Cerrar gestión de usuarios">
+
+                <span aria-hidden="true">&times;</span>
+
+            </button>
+
+        </div>
+
+
+        <!-- TABLA DE USUARIOS -->
+
+        <div class="tabla-usuarios-contenedor">
+
+            <table
+                id="tabla-usuarios"
+                class="display nowrap"
+                style="width:100%">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Nombre completo</th>
+
+                        <th>Correo</th>
+
+                        <th>Departamento</th>
+
+                        <th>Rol</th>
+
+                        <th>Estado</th>
+
+                        <th>Acciones</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<!-- =====================================
+     MODAL DE EDICIÓN DE USUARIOS
+===================================== -->
+
+<dialog
+    id="modal-editar-usuario"
+    class="modal-reporte modal-editar-usuario"
+    aria-labelledby="titulo-editar-usuario">
+
+    <div class="contenido-modal-reporte">
+
+        <div class="encabezado-modal-reporte">
+
+            <div class="encabezado-formulario">
+
+                <h3 id="titulo-editar-usuario">
+                    Editar usuario
+                </h3>
+
+                <p>
+                    Modifica los datos de la cuenta seleccionada.
+                </p>
+
+            </div>
+
+            <button
+                type="button"
+                id="cerrar-edicion-usuario"
+                class="boton-cerrar-modal"
+                aria-label="Cerrar formulario">
+
+                <span aria-hidden="true">&times;</span>
+
+            </button>
+
+        </div>
+
+
+        <form
+            id="form-editar-usuario"
+            action="actualizar_usuario.php"
+            method="POST"
+            class="formulario-reporte">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?= htmlspecialchars(
+                    $_SESSION['csrf_gestion_usuarios'],
+                    ENT_QUOTES,
+                    'UTF-8'
+                ) ?>">
+
+            <input
+                type="hidden"
+                id="editar-id-usuario"
+                name="id_usuario">
+
+
+            <div class="grupo-campo">
+
+                <label for="editar-nombre-usuario">
+                    Nombre completo
+                </label>
+
+                <input
+                    type="text"
+                    id="editar-nombre-usuario"
+                    name="nombre_completo"
+                    minlength="2"
+                    maxlength="100"
+                    required>
+
+            </div>
+
+
+            <div class="grupo-campo">
+
+                <label for="editar-correo-usuario">
+                    Correo electrónico
+                </label>
+
+                <input
+                    type="email"
+                    id="editar-correo-usuario"
+                    name="correo"
+                    maxlength="254"
+                    required>
+
+                <small>
+                    Se permiten cuentas Gmail y Hotmail.
+                </small>
+
+            </div>
+
+
+            <div class="grupo-campo">
+
+                <label for="editar-departamento-usuario">
+                    Departamento
+                </label>
+
+                <select
+    id="editar-departamento-usuario"
+    name="departamento"
+    required
+>
+    <option value="" disabled selected>Seleccionar una opción</option>
+    <option value="Sistemas">Sistemas</option>
+    <option value="Infraestructura">Infraestructura</option>
+    <option value="Seguridad">Seguridad</option>
+</select>
+            </div>
+
+
+            <div class="grupo-campo">
+
+                <label for="editar-rol-usuario">
+                    Rol del usuario
+                </label>
+
+                <select
+                    id="editar-rol-usuario"
+                    name="rol"
+                    required>
+
+                    <option value="solicitante">
+                        Solicitante
+                    </option>
+
+                    <option value="administrador">
+                        Administrador
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="acciones-formulario-usuario">
+
+                <button
+                    type="button"
+                    id="cancelar-edicion-usuario"
+                    class="boton-cancelar-usuario">
+
+                    Cancelar
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="boton-enviar-reporte">
+
+                    Guardar cambios
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+
+<?php
+// Crear un token de seguridad para el registro de administradores
+if (empty($_SESSION['csrf_crear_admin'])) {
+    $_SESSION['csrf_crear_admin'] = bin2hex(random_bytes(32));
+}
+?>
+
+<!-- =========================================
+     MODAL PARA CREAR ADMINISTRADORES
+========================================= -->
+
+<dialog
+    id="modal-crear-admin"
+    class="modal-reporte modal-crear-admin"
+    aria-labelledby="titulo-modal-crear-admin">
+
+    <div class="contenido-modal-reporte">
+
+        <!-- ENCABEZADO -->
+
+        <div class="encabezado-modal-reporte">
+
+            <div class="encabezado-formulario">
+
+                <h3 id="titulo-modal-crear-admin">
+                    Crear administrador
+                </h3>
+
+                <p>
+                    Completa los siguientes campos para registrar una nueva cuenta administrativa.
+                </p>
+
+            </div>
+
+            <button
+                type="button"
+                id="cerrar-modal-crear-admin"
+                class="boton-cerrar-modal"
+                aria-label="Cerrar formulario">
+
+                <span aria-hidden="true">&times;</span>
+
+            </button>
+
+        </div>
+
+
+        <!-- FORMULARIO -->
+
+        <form
+            id="form-crear-admin"
+            action="crear_administrador.php"
+            method="POST"
+            class="formulario-reporte">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?= htmlspecialchars(
+                    $_SESSION['csrf_crear_admin'],
+                    ENT_QUOTES,
+                    'UTF-8'
+                ) ?>">
+
+
+            <!-- NOMBRE COMPLETO -->
+
+            <div class="grupo-campo">
+
+                <label for="nombre-admin">
+                    Nombre completo
+                </label>
+
+                <input
+                    type="text"
+                    id="nombre-admin"
+                    name="nombre_completo"
+                    placeholder="Ingrese el nombre completo"
+                    minlength="2"
+                    maxlength="100"
+                    autocomplete="name"
+                    required>
+
+            </div>
+
+
+            <!-- CORREO ELECTRÓNICO -->
+
+            <div class="grupo-campo">
+
+                <label for="correo-admin-local">
+                    Correo electrónico
+                </label>
+
+                <div class="correo-control">
+
+                    <input
+                        type="text"
+                        id="correo-admin-local"
+                        name="correo_local"
+                        class="correo-local"
+                        placeholder="Ingrese su correo"
+                        maxlength="64"
+                        pattern="[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+"
+                        autocomplete="off"
+                        required>
+
+                    <select
+                        id="dominio-correo-admin"
+                        name="dominio_correo"
+                        class="dominio-correo"
+                        aria-label="Dominio del correo"
+                        required>
+
+                        <option value="@gmail.com">
+                            @gmail.com
+                        </option>
+
+                        <option value="@hotmail.com">
+                            @hotmail.com
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- CONTRASEÑA -->
+
+            <div class="grupo-campo">
+
+                <label for="contrasena-admin">
+                    Contraseña
+                </label>
+
+                <input
+                    type="password"
+                    id="contrasena-admin"
+                    name="contrasena"
+                    placeholder="Ingrese una contraseña"
+                    minlength="8"
+                    pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s]).{8,}"
+                    autocomplete="new-password"
+                    required>
+
+                <small class="ayuda-contrasena-admin">
+                    Mínimo 8 caracteres, una mayúscula, una minúscula,
+                    un número y un símbolo especial.
+                </small>
+
+            </div>
+
+
+            <!-- CONFIRMAR CONTRASEÑA -->
+
+            <div class="grupo-campo">
+
+                <label for="confirmar-contrasena-admin">
+                    Confirmar contraseña
+                </label>
+
+                <input
+                    type="password"
+                    id="confirmar-contrasena-admin"
+                    name="confirmar_contrasena"
+                    placeholder="Repita la contraseña"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required>
+
+            </div>
+
+
+            <!-- BOTÓN DE REGISTRO -->
+
+            <button
+                type="submit"
+                id="guardar-admin"
+                class="boton-enviar-reporte">
+
+                Registrar administrador
+
+            </button>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+
+<?php endif; ?>
+<!-- =========================================
+     MODAL CAMBIAR CONTRASEÑA
+========================================= -->
+
+<dialog
+    id="modal-cambiar-contrasena"
+    class="modal-reporte"
+    aria-labelledby="titulo-cambiar-contrasena">
+
+    <div class="contenido-modal-reporte">
+
+        <!-- ENCABEZADO -->
+
+        <div class="encabezado-modal-reporte">
+
+            <div class="encabezado-formulario">
+
+                <h3 id="titulo-cambiar-contrasena">
+                    Cambiar contraseña
+                </h3>
+
+                <p>
+                    Introduce tu contraseña actual y establece una nueva.
+                </p>
+
+            </div>
+
+            <button
+                type="button"
+                id="cerrar-modal-cambiar-contrasena"
+                class="boton-cerrar-modal"
+                aria-label="Cerrar ventana">
+
+                <span aria-hidden="true">&times;</span>
+
+            </button>
+
+        </div>
+
+        <!-- MENSAJES -->
+
+        <div
+            id="mensaje-cambiar-contrasena"
+            role="alert"
+            aria-live="polite"
+            hidden>
+        </div>
+
+        <!-- FORMULARIO -->
+
+        <form
+            id="form-cambiar-contrasena"
+            action="cambiar_contrasena.php"
+            method="POST"
+            class="formulario-reporte">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?= htmlspecialchars(
+                    $_SESSION['csrf_cambiar_contrasena'],
+                    ENT_QUOTES,
+                    'UTF-8'
+                ) ?>">
+
+            <div class="grupo-campo">
+
+                <label for="modal-contrasena-actual">
+                    Contraseña actual
+                </label>
+
+                <input
+                    type="password"
+                    id="modal-contrasena-actual"
+                    name="contrasena_actual"
+                    autocomplete="current-password"
+                    placeholder="Introduce tu contraseña actual"
+                    required>
+
+            </div>
+
+            <div class="grupo-campo">
+
+                <label for="modal-nueva-contrasena">
+                    Nueva contraseña
+                </label>
+
+                <input
+                    type="password"
+                    id="modal-nueva-contrasena"
+                    name="nueva_contrasena"
+                    minlength="8"
+                    pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s]).{8,}"
+                    autocomplete="new-password"
+                    placeholder="Escribe tu nueva contraseña"
+                    required>
+
+                <small class="ayuda-contrasena-admin">
+                    Mínimo 8 caracteres, una mayúscula,
+                    una minúscula, un número y un símbolo especial.
+                </small>
+
+            </div>
+
+            <div class="grupo-campo">
+
+                <label for="modal-confirmar-contrasena">
+                    Confirmar nueva contraseña
+                </label>
+
+                <input
+                    type="password"
+                    id="modal-confirmar-contrasena"
+                    name="confirmar_contrasena"
+                    minlength="8"
+                    autocomplete="new-password"
+                    placeholder="Repite tu nueva contraseña"
+                    required>
+
+            </div>
+
+            <button
+                type="submit"
+                class="boton-enviar-reporte">
+
+                Guardar nueva contraseña
+
+            </button>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+
+
+
 
     <main>
         <section class="seccion-bienvenida">
@@ -724,12 +1384,11 @@ if ($rol_usuario === 'administrador') {
 <div class="tabla-reportes-contenedor">
 
     <table id="tabla-reportes"
-           class="display nowrap"
+           class="display"
            style="width:100%">
 
         <thead>
             <tr>
-                <th>Código</th>
                 <th>Fecha</th>
                 <th>Departamento</th>
                 <th>Solicitante</th>
@@ -778,21 +1437,24 @@ if ($rol_usuario === 'administrador') {
 
                 ?>
 
-                <tr>
+                <tr
+    class="fila-reporte-clicable"
+    data-url="detalle_reporte.php?id=<?= (int)$rep['id'] ?>"
+    tabindex="0"
+    aria-label="Abrir detalles del reporte #<?= (int)$rep['id'] ?>"
+>
 
-                    <!-- CÓDIGO -->
-                    <td data-label="Código">
-                        <a class="enlace-codigo-reporte"
-                           href="detalle_reporte.php?id=<?= (int)$rep['id'] ?>">
-
-                            #<?= htmlspecialchars($rep['id'], ENT_QUOTES, 'UTF-8') ?>
-
-                        </a>
-                    </td>
 
                     <!-- FECHA -->
                     <td data-label="Fecha">
-                        <?= htmlspecialchars($rep['fecha_creacion'], ENT_QUOTES, 'UTF-8') ?>
+                        <?= htmlspecialchars(
+    substr($rep['fecha_creacion'], 11, 5) . ' ' .
+    substr($rep['fecha_creacion'], 8, 2) . '-' .
+    substr($rep['fecha_creacion'], 5, 2) . '-' .
+    substr($rep['fecha_creacion'], 0, 4),
+    ENT_QUOTES,
+    'UTF-8'
+) ?>
                     </td>
 
                     <!-- DEPARTAMENTO -->
@@ -956,14 +1618,60 @@ $(document).ready(function () {
         info: true,
 
 
-        // PERMITIR DESPLAZAMIENTO HORIZONTAL
-        scrollX: true,
+        // Activar desplazamiento interno únicamente en móviles
+scrollX: window.matchMedia("(max-width: 48rem)").matches,
 
 
         // AJUSTE AUTOMÁTICO DE COLUMNAS
         autoWidth: false
-
     });
+
+
+// =========================================
+// NAVEGACIÓN AL HACER CLIC EN UNA FILA
+// =========================================
+
+tablaReportes.on(
+    "click",
+    "tbody tr.fila-reporte-clicable",
+    function (evento) {
+
+        // Evitar navegar si se pulsa un elemento interactivo
+        if (
+            $(evento.target).closest(
+                "a, button, input, select, textarea"
+            ).length
+        ) {
+            return;
+        }
+
+        window.location.href = this.dataset.url;
+    }
+);
+
+
+// =========================================
+// NAVEGACIÓN MEDIANTE TECLADO
+// =========================================
+
+tablaReportes.on(
+    "keydown",
+    "tbody tr.fila-reporte-clicable",
+    function (evento) {
+
+        if (
+            evento.key !== "Enter" &&
+            evento.key !== " "
+        ) {
+            return;
+        }
+
+        evento.preventDefault();
+
+        window.location.href = this.dataset.url;
+    }
+);
+
 
 });
 
