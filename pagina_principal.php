@@ -698,6 +698,22 @@ if (empty($_SESSION['csrf_gestion_usuarios'])) {
 
         <div class="tabla-usuarios-contenedor">
 
+<!-- INDICADOR DE CARGA DE USUARIOS -->
+<div
+    id="cargando-usuarios"
+    class="cargando-usuarios"
+    role="status"
+    aria-live="polite">
+
+    <span
+        class="spinner-usuarios"
+        aria-hidden="true">
+    </span>
+
+    <span>Cargando usuarios...</span>
+
+</div>
+
             <table
                 id="tabla-usuarios"
                 class="display nowrap"

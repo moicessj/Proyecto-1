@@ -472,7 +472,7 @@ $mostrarFormularioLogin = (
 
     <link rel="stylesheet" href="estilos/style.css">
 
-    <title>Iniciar Sesión</title>
+    <title>Reportes del IVSS</title>
      <link rel="icon" type="image/png" href="imagenes/logo.png">
 
 </head>

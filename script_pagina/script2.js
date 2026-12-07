@@ -284,6 +284,15 @@ const botonAbrirUsuarios = document.querySelector("#abrir-modal-usuarios");
 
 const botonCerrarUsuarios = document.querySelector("#cerrar-modal-usuarios");
 
+// Elementos del indicador de carga
+const contenedorTablaUsuarios = document.querySelector(
+    "#modal-usuarios .tabla-usuarios-contenedor"
+);
+
+const indicadorCargaUsuarios = document.getElementById(
+    "cargando-usuarios"
+);
+
 // Guardar la instancia de DataTables
 let tablaUsuariosInstancia = null;
 
@@ -293,6 +302,15 @@ let tablaUsuariosInstancia = null;
 // =========================================
 
 async function cargarUsuarios() {
+
+    // Mostrar indicador y ocultar temporalmente la tabla
+    if (contenedorTablaUsuarios && indicadorCargaUsuarios) {
+
+        contenedorTablaUsuarios.classList.add("cargando");
+
+        indicadorCargaUsuarios.classList.add("visible");
+
+    }
 
     try {
 
@@ -537,6 +555,7 @@ render: function (dato, tipo, fila) {
         });
 
 
+    
     } catch (error) {
 
         console.error("Error al cargar usuarios:", error);
@@ -561,6 +580,17 @@ render: function (dato, tipo, fila) {
             }
 
         });
+
+    } finally {
+
+        // Ocultar el indicador de carga
+        if (contenedorTablaUsuarios && indicadorCargaUsuarios) {
+
+            contenedorTablaUsuarios.classList.remove("cargando");
+
+            indicadorCargaUsuarios.classList.remove("visible");
+
+        }
 
     }
 
