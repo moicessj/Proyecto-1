@@ -149,7 +149,8 @@ if (
 $departamentosPermitidos = [
     'Sistemas',
     'Infraestructura',
-    'Seguridad'
+    'Seguridad',
+    'Telecomunicaciones'
 ];
 
 if (!in_array($departamento, $departamentosPermitidos, true)) {
@@ -161,7 +162,7 @@ if (!in_array($departamento, $departamentosPermitidos, true)) {
 
 
 // Validar rol
-if (!in_array($rol, ['solicitante', 'administrador'], true)) {
+if (!in_array($rol, ['solicitante', 'administrador', 'tecnico'], true)) {
 
     responderJson(422, [
         'ok' => false,

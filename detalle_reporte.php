@@ -67,7 +67,11 @@ if ($idPropietario === false) {
 }
 
 // Comprobar los permisos del usuario
-$esAdministrador = ($rolActual === 'administrador');
+$puedeGestionarReportes = in_array(
+    $rolActual,
+    ['administrador', 'tecnico'],
+    true
+);
 
 $esPropietario = (
     $rolActual === 'solicitante' &&
@@ -75,7 +79,7 @@ $esPropietario = (
 );
 
 // Bloquear usuarios sin permisos
-if (!$esAdministrador && !$esPropietario) {
+if (!$puedeGestionarReportes && !$esPropietario) {
     http_response_code(403);
     exit("No tienes permiso para consultar este reporte.");
 }
@@ -99,7 +103,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     // Solo el administrador puede modificar reportes
 
-    if (!$esAdministrador) {
+    if (!$puedeGestionarReportes) {
 
         http_response_code(403);
 
@@ -605,7 +609,7 @@ title: <?php
     </div>
 
 </section>
-        <?php if ($esAdministrador): ?>
+        <?php if ($puedeGestionarReportes): ?>
 
 <section class="panel-actualizacion">
 

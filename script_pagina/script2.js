@@ -769,6 +769,10 @@ function alertaGestionUsuarios(opciones) {
 
         // Colocar la alerta dentro del modal correspondiente
         target: modalDestino,
+        heightAuto: false,
+        backdrop: false,
+scrollbarPadding: false,
+        
 
         // Utilizar nuestros estilos institucionales
         buttonsStyling: false,
@@ -867,6 +871,8 @@ if (modalEditarUsuario && formularioEditarUsuario) {
                     return;
                 }
 
+                modalEditarUsuario.close();
+
                 await alertaGestionUsuarios({
                     icon: "success",
                     title: "Cambios realizados",
@@ -874,7 +880,7 @@ if (modalEditarUsuario && formularioEditarUsuario) {
                     confirmButtonText: "Aceptar"
                 });
 
-                modalEditarUsuario.close();
+                
 
                 await cargarUsuarios();
 

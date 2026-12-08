@@ -63,8 +63,8 @@ if (!$datosUsuario || (int)$datosUsuario['activo'] !== 1) {
 // Obtener el rol del usuario
 $rolActual = $datosUsuario['rol'];
 
-// Permitir solamente a los solicitantes registrar reportes
-if ($rolActual !== 'solicitante') {
+// Permitir a solicitantes y administradores registrar reportes
+if (!in_array($rolActual, ['solicitante', 'administrador'], true)) {
     http_response_code(403);
     exit("No tienes permiso para registrar reportes.");
 }

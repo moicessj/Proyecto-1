@@ -578,7 +578,7 @@ if (!$usuario) {
 
     $erroresLogin["correo"] = "Esta cuenta está desactivada. Contacta con un administrador.";
 
-} elseif (!in_array($usuario["rol"], ["solicitante", "administrador"], true)) {
+} elseif (!in_array($usuario["rol"], ["solicitante", "administrador", "tecnico"], true)) {
 
     $erroresLogin["correo"] = "La cuenta no tiene un rol válido. Contacta al administrador.";
 

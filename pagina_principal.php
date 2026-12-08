@@ -51,7 +51,7 @@ if (!$datosUser || (int)$datosUser['activo'] !== 1) {
        $usuario_id = $datosUser['id_usuario'];
 $rol_usuario = $datosUser['rol'];
 
-if (!in_array($rol_usuario, ['solicitante', 'administrador'], true)) {
+if (!in_array($rol_usuario, ['solicitante', 'administrador', 'tecnico'], true)) {
         http_response_code(403);
         exit("No tienes un rol autorizado para acceder al sistema.");
     }
@@ -118,7 +118,7 @@ $stats = [
     'resueltos' => 0
 ];
 
-if ($rol_usuario === 'administrador') {
+if (in_array($rol_usuario, ['administrador', 'tecnico'], true)) {
 
     $sqlStats = "SELECT
                     COUNT(*) AS total,
@@ -288,7 +288,7 @@ if ($rol_usuario === 'administrador') {
 
         <!-- NUEVO REPORTE -->
 
-        <?php if ($rol_usuario === 'solicitante'): ?>
+        <?php if (in_array($rol_usuario, ['solicitante', 'administrador'], true)): ?>
 
             <li>
 
@@ -436,7 +436,7 @@ if ($rol_usuario === 'administrador') {
     </header>
 
 
-<?php if ($rol_usuario === 'solicitante'): ?>
+<?php if (in_array($rol_usuario, ['solicitante', 'administrador'], true)): ?>
 
 
 <?php
@@ -554,6 +554,8 @@ if ($rol_usuario === 'administrador') {
         <option value="Infraestructura">Infraestructura</option>
 
         <option value="Seguridad">Seguridad</option>
+
+        <option value="Telecomunicaciones">Telecomunicaciones</option>
 
     </select>
 
@@ -878,6 +880,7 @@ if (empty($_SESSION['csrf_gestion_usuarios'])) {
     <option value="Sistemas">Sistemas</option>
     <option value="Infraestructura">Infraestructura</option>
     <option value="Seguridad">Seguridad</option>
+    <option value="Telecomunicaciones">Telecomunicaciones</option>
 </select>
             </div>
 
@@ -899,6 +902,10 @@ if (empty($_SESSION['csrf_gestion_usuarios'])) {
 
                     <option value="administrador">
                         Administrador
+                    </option>
+
+                    <option value="tecnico">
+                        Técnico
                     </option>
 
                 </select>
@@ -1287,7 +1294,7 @@ if (empty($_SESSION['csrf_crear_admin'])) {
 
 
 
-            <?php if ($rol_usuario === 'administrador'): ?>
+            <?php if (in_array($rol_usuario, ['administrador', 'tecnico'], true)): ?>
 
     <section class="panel-estadisticas" aria-labelledby="titulo-panel">
 
