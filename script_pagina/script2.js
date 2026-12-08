@@ -1289,6 +1289,60 @@ if (formularioCrearAdmin) {
 
 
 /* =========================================
+   MOSTRAR / OCULTAR CONTRASEÑA - CREAR USUARIO
+========================================= */
+
+const campoContrasenaAdmin = document.getElementById("contrasena-admin");
+
+const botonVerContrasenaAdmin = document.getElementById(
+    "ver-contrasena-admin"
+);
+
+if (campoContrasenaAdmin && botonVerContrasenaAdmin) {
+
+    botonVerContrasenaAdmin.addEventListener("click", () => {
+
+        const mostrar = campoContrasenaAdmin.type === "password";
+
+        campoContrasenaAdmin.type = mostrar ? "text" : "password";
+
+        botonVerContrasenaAdmin.setAttribute(
+            "aria-label",
+            mostrar ? "Ocultar contraseña" : "Mostrar contraseña"
+        );
+
+        botonVerContrasenaAdmin.setAttribute(
+            "aria-pressed",
+            mostrar ? "true" : "false"
+        );
+
+        // Cambiar el icono del ojo
+        const icono = botonVerContrasenaAdmin.querySelector("svg");
+
+        if (mostrar) {
+
+            icono.innerHTML = `
+                <path d="M3 3l18 18"/>
+                <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a13.5 13.5 0 0 1-3 3.8"/>
+                <path d="M6.6 6.6C3.7 8.3 2 12 2 12s3.6 7 10 7a10.5 10.5 0 0 0 4.1-.8"/>
+            `;
+
+        } else {
+
+            icono.innerHTML = `
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+            `;
+
+        }
+
+    });
+
+}
+
+
+/* =========================================
    MODAL CAMBIAR CONTRASEÑA
 ========================================= */
 

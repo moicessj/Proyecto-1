@@ -5370,6 +5370,60 @@ backdrop-filter: blur(2px);
     line-height: 1.5;
 }
 
+
+/* Campo de contraseña con botón para visualizar */
+.campo-contrasena-admin {
+    position: relative;
+    width: 100%;
+}
+
+/* Reservar espacio para el ojito */
+.campo-contrasena-admin input {
+    width: 100%;
+    padding-right: 3.5rem;
+}
+
+/* Botón del ojito */
+.boton-ver-contrasena-admin {
+    position: absolute;
+    top: 50%;
+    right: 0.85rem;
+    transform: translateY(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 2rem;
+    height: 2rem;
+
+    padding: 0;
+    background: transparent;
+    border: none;
+
+    color: var(--color-texto-secundario);
+    cursor: pointer;
+}
+
+/* Tamaño del icono */
+.boton-ver-contrasena-admin svg {
+    width: 1.3rem;
+    height: 1.3rem;
+}
+
+/* Efecto al pasar el cursor */
+.boton-ver-contrasena-admin:hover {
+    color: var(--color-texto);
+}
+
+/* Accesibilidad con teclado */
+.boton-ver-contrasena-admin:focus-visible {
+    outline: 2px solid var(--color-foco);
+    outline-offset: 2px;
+    border-radius: 0.3rem;
+}
+
+
 .modal-crear-admin .formulario-reporte {
     gap: 1rem;
 }

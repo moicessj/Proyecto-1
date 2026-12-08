@@ -1110,15 +1110,44 @@ if (empty($_SESSION['csrf_crear_admin'])) {
                     Contraseña
                 </label>
 
-                <input
-                    type="password"
-                    id="contrasena-admin"
-                    name="contrasena"
-                    placeholder="Ingrese una contraseña"
-                    minlength="8"
-                    pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s]).{8,}"
-                    autocomplete="new-password"
-                    required>
+                
+<div class="campo-contrasena-admin">
+
+    <input
+        type="password"
+        id="contrasena-admin"
+        name="contrasena"
+        placeholder="Ingrese una contraseña"
+        minlength="8"
+        pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s]).{8,}"
+        autocomplete="new-password"
+        required>
+
+    <button
+        type="button"
+        id="ver-contrasena-admin"
+        class="boton-ver-contrasena-admin"
+        aria-label="Mostrar contraseña"
+        aria-pressed="false">
+
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+            <circle cx="12" cy="12" r="3"/>
+
+        </svg>
+
+    </button>
+
+</div>
+
 
                 <small class="ayuda-contrasena-admin">
                     Mínimo 8 caracteres, una mayúscula, una minúscula,
