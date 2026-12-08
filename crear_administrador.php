@@ -84,7 +84,7 @@ try {
     $administradorActual = $consultaAdmin->fetch(PDO::FETCH_ASSOC);
 
     if (!$administradorActual) {
-        responderJson(false, "No tienes permisos para registrar administradores.", 403);
+        responderJson(false, "No tienes permisos para registrar usuarios.", 403);
     }
 
 
@@ -98,10 +98,26 @@ try {
 
     $dominio = trim($_POST["dominio_correo"] ?? "");
 
+    $rol = trim($_POST["rol"] ?? "");
+
     $contrasena = $_POST["contrasena"] ?? "";
 
     $confirmarContrasena = $_POST["confirmar_contrasena"] ?? "";
 
+// =====================================
+// VALIDAR TIPO DE USUARIO
+// =====================================
+
+$rolesPermitidos = [
+    "administrador",
+    "solicitante",
+    "tecnico"
+];
+
+if (!in_array($rol, $rolesPermitidos, true)) {
+    responderJson(false, "Selecciona un tipo de usuario válido.", 422);
+}
+    
 
     // =====================================
     // VALIDAR NOMBRE
@@ -195,7 +211,7 @@ try {
             :nombre,
             :correo,
             :contrasena,
-            'administrador',
+            :rol,
             TRUE
         )
     ");
@@ -203,7 +219,8 @@ try {
     $insertar->execute([
         ":nombre" => $nombre,
         ":correo" => $correoCompleto,
-        ":contrasena" => $contrasenaHash
+        ":contrasena" => $contrasenaHash,
+        ":rol" => $rol
     ]);
 
     $conexion->commit();
@@ -211,7 +228,7 @@ try {
 
     responderJson(
         true,
-        "La cuenta del administrador fue creada correctamente."
+        "La cuenta del usuario fue creada correctamente."
     );
 
 
@@ -225,7 +242,7 @@ try {
 
     
 
-    responderJson(false, "Ocurrió un error al registrar el administrador. Revisa los registros de PHP.", 500);
+    responderJson(false, "Ocurrió un error al registrar el usuario. Revisa los registros de PHP.", 500);
 
 
 } catch (Throwable $error) {
@@ -236,6 +253,6 @@ try {
 
     error_log("Error inesperado al crear administrador: " . $error->getMessage());
 
-    responderJson(false, "Ocurrió un error inesperado al registrar el administrador.", 500);
+    responderJson(false, "Ocurrió un error inesperado al registrar el usuario.", 500);
 
 }

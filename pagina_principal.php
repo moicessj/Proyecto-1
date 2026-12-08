@@ -279,7 +279,7 @@ if (in_array($rol_usuario, ['administrador', 'tecnico'], true)) {
         aria-controls="modal-crear-admin"
         aria-expanded="false">
 
-        Crear administrador
+        Crear usuario
 
     </button>
 </li>
@@ -966,12 +966,12 @@ if (empty($_SESSION['csrf_crear_admin'])) {
             <div class="encabezado-formulario">
 
                 <h3 id="titulo-modal-crear-admin">
-                    Crear administrador
+                    Crear usuario
                 </h3>
 
-                <p>
-                    Completa los siguientes campos para registrar una nueva cuenta administrativa.
-                </p>
+                          <p>
+                     Completa los siguientes campos para registrar una nueva cuenta de usuario.
+                        </p>
 
             </div>
 
@@ -1026,6 +1026,38 @@ if (empty($_SESSION['csrf_crear_admin'])) {
 
             </div>
 
+<!-- TIPO DE USUARIO -->
+
+<div class="grupo-campo">
+
+    <label for="rol-admin">
+        Tipo de usuario
+    </label>
+
+    <select
+        id="rol-admin"
+        name="rol"
+        required>
+
+        <option value="" disabled selected>
+            Seleccione el tipo de usuario
+        </option>
+
+        <option value="solicitante">
+            Solicitante
+        </option>
+
+        <option value="tecnico">
+            Técnico
+        </option>
+
+        <option value="administrador">
+            Administrador
+        </option>
+
+    </select>
+
+</div>
 
             <!-- CORREO ELECTRÓNICO -->
 
@@ -1123,7 +1155,7 @@ if (empty($_SESSION['csrf_crear_admin'])) {
                 id="guardar-admin"
                 class="boton-enviar-reporte">
 
-                Registrar administrador
+                Registrar usuario
 
             </button>
 

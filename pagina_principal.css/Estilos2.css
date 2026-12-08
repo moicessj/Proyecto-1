@@ -5168,6 +5168,58 @@ backdrop-filter: blur(2px);
 
 
 /* =========================================
+   SWEETALERT2 - ESTILOS GLOBALES DE USUARIOS
+   Compatible con modo claro y oscuro
+========================================= */
+
+/* Ventana de la alerta */
+.swal2-popup.swal-usuarios-popup {
+    color: var(--color-texto) !important;
+    background: var(--color-superficie) !important;
+    border: 1px solid var(--color-borde) !important;
+    border-radius: var(--radio-tarjeta) !important;
+    box-shadow: var(--sombra-tarjeta) !important;
+}
+
+/* Título */
+.swal-usuarios-popup .swal-usuarios-titulo {
+    color: var(--color-texto-encabezado) !important;
+}
+
+/* Mensaje */
+.swal-usuarios-popup .swal-usuarios-texto {
+    color: var(--color-texto-secundario) !important;
+}
+
+/* Botón de confirmar */
+.swal-usuarios-popup .swal-usuarios-confirmar {
+    padding: 0.7rem 1.2rem;
+    color: #FFFFFF !important;
+    background: var(--color-botones) !important;
+    border: 1px solid var(--color-botones) !important;
+    border-radius: var(--radio-control);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Botón de cancelar */
+.swal-usuarios-popup .swal-usuarios-cancelar {
+    padding: 0.7rem 1.2rem;
+    color: var(--color-texto) !important;
+    background: var(--color-superficie-secundaria) !important;
+    border: 1px solid var(--color-borde) !important;
+    border-radius: var(--radio-control);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Separación de botones */
+.swal-usuarios-popup .swal2-actions {
+    gap: 0.65rem;
+}
+
+
+/* =========================================
    SWEETALERT2 - CAMBIAR CONTRASEÑA
 ========================================= */
 

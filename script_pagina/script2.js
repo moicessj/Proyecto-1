@@ -1249,7 +1249,7 @@ if (formularioCrearAdmin) {
             const datos = await respuesta.json();
 
             if (!respuesta.ok || !datos.ok) {
-                throw new Error(datos.mensaje || "No se pudo registrar el administrador.");
+                throw new Error(datos.mensaje || "No se pudo registrar el usuario.");
             }
 
             modalCrearAdmin.close();
@@ -1257,7 +1257,7 @@ if (formularioCrearAdmin) {
 
             await alertaGestionUsuarios({
                 icon: "success",
-                title: "Administrador registrado",
+                title: "Usuario registrado",
                 text: datos.mensaje,
                 confirmButtonText: "Aceptar"
             });
@@ -1279,7 +1279,7 @@ if (formularioCrearAdmin) {
         } finally {
 
             botonGuardar.disabled = false;
-            botonGuardar.textContent = "Registrar administrador";
+            botonGuardar.textContent = "Registrar usuario";
 
         }
 
