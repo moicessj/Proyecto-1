@@ -5,20 +5,73 @@
     font-family: 'Montserrat', sans-serif;
 }
 
+
 body {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     place-items: center;
+
     min-height: 100vh;
     min-height: 100dvh;
+
     padding: 1rem;
+
+    position: relative;
+    isolation: isolate;
+
     background-color: #172033;
-    background-image: linear-gradient(to right, rgba(0, 0, 0, 0.342), rgba(0, 0, 0, 0.342)), url(../imagenes/fondologin.jfif);
+}
+
+/* CAPA INDEPENDIENTE DEL FONDO */
+body::before {
+    content: "";
+
+    position: fixed;
+    inset: -10%;
+
+    z-index: -1;
+    pointer-events: none;
+
+    background-image:
+        linear-gradient(
+            to right,
+            rgba(0, 0, 0, 0.342),
+            rgba(0, 0, 0, 0.342)
+        ),
+        url("../imagenes/fondologin.jfif");
+
     background-size: cover;
     background-repeat: no-repeat;
     background-position: center;
-    background-attachment: fixed;
+
+    animation: movimientoFondo 40s ease-in-out infinite alternate;
+
+    will-change: transform;
 }
+
+/* ANIMACIÓN HORIZONTAL */
+@keyframes movimientoFondo {
+
+    from {
+        transform: scale(1.08) translateX(-4%);
+    }
+
+    to {
+        transform: scale(1.08) translateX(4%);
+    }
+
+}
+
+/* RESPETAR LA PREFERENCIA DE MOVIMIENTO REDUCIDO */
+@media (prefers-reduced-motion: reduce) {
+
+    body::before {
+        animation: none;
+        transform: scale(1.08);
+    }
+
+}
+
 
 .container-form {
     grid-area: 1 / 1;
@@ -1887,6 +1940,68 @@ dialog.modal-recuperacion::backdrop {
     .acciones-modal-recuperacion button,
     .enlace-recuperacion {
         transition: none;
+    }
+
+}
+
+
+/* ==========================================
+   FONDO ANIMADO EXCLUSIVO PARA TELÉFONOS
+========================================== */
+
+@media screen and (max-width: 580px) {
+
+    body {
+        position: relative;
+        isolation: isolate;
+
+        /* Evitar duplicar el fondo original */
+        background-image: none;
+    }
+
+    body::before {
+        content: "";
+
+        position: fixed;
+        inset: -2%;
+
+        z-index: -1;
+        pointer-events: none;
+
+        background-image:
+            linear-gradient(
+                rgba(0, 0, 0, 0.342),
+                rgba(0, 0, 0, 0.342)
+            ),
+            url("../imagenes/fondologin.jfif");
+
+        background-size: 100% 100%, cover;
+        background-repeat: no-repeat, no-repeat;
+        background-position: center, left center;
+
+        animation: movimientoFondoMovil 40s ease-in-out infinite alternate;
+    }
+
+    @keyframes movimientoFondoMovil {
+
+        from {
+            background-position: center, left center;
+        }
+
+        to {
+            background-position: center, right center;
+        }
+
+    }
+
+}
+
+/* Respetar movimiento reducido */
+@media screen and (max-width: 580px) and (prefers-reduced-motion: reduce) {
+
+    body::before {
+        animation: none;
+        background-position: center, center;
     }
 
 }
