@@ -71,8 +71,7 @@ if (empty($_SESSION['csrf_cambiar_contrasena'])) {
 
 $_SESSION['rol'] = $rol_usuario;
 
-        // Capturar el filtro de estado seleccionado
-        $filtro_estado = trim($_GET['estado'] ?? '');
+        
 
         // Construir condiciones dinámicas de forma segura
         $condiciones = [];
@@ -84,25 +83,50 @@ $_SESSION['rol'] = $rol_usuario;
     $parametros[':usuario_id'] = $usuario_id;
 }
 
-        // Filtro por estado
-        if (!empty($filtro_estado)) {
-            $condiciones[] = "r.estado = :estado";
-            $parametros[':estado'] = $filtro_estado;
-        }
-
+        
 
         $whereSQL = "";
         if (!empty($condiciones)) {
             $whereSQL = "WHERE " . implode(" AND ", $condiciones);
         }
 
-        $sqlRep = "SELECT r.id, r.fecha_creacion, u.departamento, u.\"nombre_Completo\" AS solicitante, 
-                          r.tipo_problema, r.asunto, r.prioridad, r.estado, t.\"nombre_Completo\" AS tecnico
-                   FROM public.reportes r
-                   INNER JOIN public.usuario u ON r.usuario_id = u.id_usuario
-                   LEFT JOIN public.usuario t ON r.tecnico_id = t.id_usuario
-                   $whereSQL
-                   ORDER BY r.fecha_creacion DESC";
+        // Preparar la columna del técnico según el rol
+$columnaTecnico = "";
+$joinTecnico = "";
+
+if ($rol_usuario !== 'solicitante') {
+
+    $columnaTecnico = ', t."nombre_Completo" AS tecnico';
+
+    $joinTecnico = '
+        LEFT JOIN public.usuario t
+        ON r.tecnico_id = t.id_usuario
+    ';
+
+}
+
+// Consultar los reportes
+$sqlRep = "SELECT
+                r.id,
+                r.fecha_creacion,
+                u.departamento,
+                u.\"nombre_Completo\" AS solicitante,
+                r.tipo_problema,
+                r.asunto,
+                r.prioridad,
+                r.estado
+                $columnaTecnico
+
+           FROM public.reportes r
+
+           INNER JOIN public.usuario u
+           ON r.usuario_id = u.id_usuario
+
+           $joinTecnico
+
+           $whereSQL
+
+           ORDER BY r.fecha_creacion DESC";
 
         $stmtRep = $conexion->prepare($sqlRep);
         $stmtRep->execute($parametros);
@@ -194,18 +218,18 @@ if (in_array($rol_usuario, ['administrador', 'tecnico'], true)) {
 
         <!-- LOGO Y NOMBRE DEL SISTEMA -->
 
-        <a href="pagina_principal.php" class="marca-institucional">
+        <div class="marca-institucional">
 
-            <img src="imagenes/logo.png"
-                 alt="Logo del IVSS"
-                 class="marca-logo">
+    <img src="imagenes/logo.png"
+         alt="Logo del IVSS"
+         class="marca-logo">
 
-            <div class="marca-texto">
-                <strong>IVSS</strong>
-                <span>Sistema de Mesa de Ayuda</span>
-            </div>
+    <div class="marca-texto">
+        <strong>IVSS</strong>
+        <span>Sistema de Mesa de Ayuda</span>
+    </div>
 
-        </a>
+</div>
 
         <button
             type="button"
@@ -227,30 +251,7 @@ if (in_array($rol_usuario, ['administrador', 'tecnico'], true)) {
 
     <ul>
 
-        <!-- INICIO -->
-
-        <li>
-            <a href="pagina_principal.php"
-               class="enlace-activo"
-               aria-current="page">
-
-                Inicio
-
-            </a>
-        </li>
-
-
-        <!-- MIS REPORTES -->
-
-        <li>
-            <a href="#listado-reportes">
-
-                <?= ($rol_usuario === 'solicitante')
-                    ? 'Mis reportes'
-                    : 'Reportes' ?>
-
-            </a>
-        </li>
+        
 
         <?php if ($rol_usuario === 'administrador'): ?>
 
@@ -630,9 +631,13 @@ if (in_array($rol_usuario, ['administrador', 'tecnico'], true)) {
                     name="prioridad"
                     required>
 
-                    <option value="Baja">Baja</option>
-                    <option value="Media" selected>Media</option>
-                    <option value="Alta">Alta</option>
+                    <option value="Baja">Baja (de 1 semana a 1 mes)</option>
+
+<option value="Media" selected>
+    Media (de 4 a 6 días)
+</option>
+
+<option value="Alta">Alta (de 1 a 3 días)</option>
 
                 </select>
 
@@ -1419,9 +1424,7 @@ if (empty($_SESSION['csrf_crear_admin'])) {
      FILTROS DEL LISTADO DE REPORTES
 ===================================== -->
 
-<form method="GET"
-      action="pagina_principal.php"
-      class="filtros-reportes">
+<div class="filtros-reportes">
 
     <!-- FILTRO POR ESTADO -->
 
@@ -1433,54 +1436,40 @@ if (empty($_SESSION['csrf_crear_admin'])) {
 
         <select id="estado" name="estado">
 
-            <option value="">
-                Todos
-            </option>
+    <option value="" selected>
+        Todos
+    </option>
 
-            <option value="Pendiente"
-                <?= (($_GET['estado'] ?? '') === 'Pendiente') ? 'selected' : '' ?>>
+    <option value="Pendiente">
+        Pendiente
+    </option>
 
-                Pendiente
+    <option value="En proceso">
+        En proceso
+    </option>
 
-            </option>
+    <option value="Resuelto">
+        Resuelto
+    </option>
 
-            <option value="En proceso"
-                <?= (($_GET['estado'] ?? '') === 'En proceso') ? 'selected' : '' ?>>
-
-                En proceso
-
-            </option>
-
-            <option value="Resuelto"
-                <?= (($_GET['estado'] ?? '') === 'Resuelto') ? 'selected' : '' ?>>
-
-                Resuelto
-
-            </option>
-
-        </select>
+</select>
 
     </div>
 
+<div class="acciones-filtro">
 
-    <!-- BOTONES DEL FILTRO -->
+    <a href="pagina_principal.php#listado-reportes"
+       id="limpiar-filtro-reportes"
+       class="boton-limpiar">
 
-    <div class="acciones-filtro">
+        Limpiar
 
-        <button type="submit" class="boton-filtrar">
-            Filtrar
-        </button>
+    </a>
 
-        <a href="pagina_principal.php#listado-reportes"
-           class="boton-limpiar">
+</div>
+    
 
-            Limpiar
-
-        </a>
-
-    </div>
-
-</form>
+</div>
 
     <?php if (!empty($error_consulta)): ?>
         <p style="color: #b71c1c; font-weight: bold;"><?php echo htmlspecialchars($error_consulta); ?></p>
@@ -1507,7 +1496,10 @@ if (empty($_SESSION['csrf_crear_admin'])) {
                 <th>Asunto</th>
                 <th>Prioridad</th>
                 <th>Estado</th>
-                <th>Técnico</th>
+                <?php if ($rol_usuario !== 'solicitante'): ?>
+    <th>Técnico</th>
+<?php endif; ?>
+<th>Acciones</th>
             </tr>
         </thead>
 
@@ -1548,12 +1540,7 @@ if (empty($_SESSION['csrf_crear_admin'])) {
 
                 ?>
 
-                <tr
-    class="fila-reporte-clicable"
-    data-url="detalle_reporte.php?id=<?= (int)$rep['id'] ?>"
-    tabindex="0"
-    aria-label="Abrir detalles del reporte #<?= (int)$rep['id'] ?>"
->
+                <tr>
 
 
                     <!-- FECHA -->
@@ -1606,10 +1593,50 @@ if (empty($_SESSION['csrf_crear_admin'])) {
                         </span>
                     </td>
 
-                    <!-- TÉCNICO -->
-                    <td data-label="Técnico">
-                        <?= htmlspecialchars($rep['tecnico'] ?? 'Sin asignar', ENT_QUOTES, 'UTF-8') ?>
-                    </td>
+                    <?php if ($rol_usuario !== 'solicitante'): ?>
+
+    <!-- TÉCNICO -->
+    <td data-label="Técnico">
+        <?= htmlspecialchars($rep['tecnico'] ?? 'Sin asignar', ENT_QUOTES, 'UTF-8') ?>
+    </td>
+
+<?php endif; ?>
+
+<!-- ACCIONES -->
+<td data-label="Acciones">
+
+    <div class="acciones-reporte">
+
+        <a
+            href="detalle_reporte.php?id=<?= (int)$rep['id'] ?>"
+            class="boton-detalles-reporte"
+            title="Ver detalles"
+            aria-label="Ver detalles del reporte #<?= (int)$rep['id'] ?>">
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+
+                <path d="M14 2v6h6"/>
+
+                <path d="M8 12h8"/>
+
+                <path d="M8 16h8"/>
+
+            </svg>
+
+        </a>
+
+    </div>
+
+</td>
 
                 </tr>
 
@@ -1655,7 +1682,7 @@ $(document).ready(function () {
     }
 
     // Inicializar DataTables
-    tablaReportes.DataTable({
+    const instanciaTablaReportes = tablaReportes.DataTable({
 
         // CONFIGURACIÓN DEL IDIOMA
         language: {
@@ -1712,6 +1739,30 @@ $(document).ready(function () {
         // PERMITIR ORDENAR LAS COLUMNAS
         ordering: true,
 
+// DESACTIVAR ORDENAMIENTO EN COLUMNAS NO NECESARIAS
+columnDefs: [
+
+    {
+        targets: [2, 4],
+        orderable: false
+    },
+
+    // La última columna siempre será Acciones
+    {
+        targets: -1,
+        orderable: false
+    }
+
+    <?php if ($rol_usuario !== 'solicitante'): ?>
+
+    ,{
+        targets: [7],
+        orderable: false
+    }
+
+    <?php endif; ?>
+
+],
 
         // CONSERVAR EL ORDEN ORIGINAL DE PHP AL INICIAR
         order: [],
@@ -1737,6 +1788,62 @@ $(document).ready(function () {
         autoWidth: false
     });
 
+// =========================================
+// FILTRO AUTOMÁTICO POR ESTADO
+// =========================================
+
+const filtroEstadoReportes = document.getElementById("estado");
+
+if (filtroEstadoReportes) {
+
+    filtroEstadoReportes.addEventListener("change", function () {
+
+        const estadoSeleccionado = this.value;
+
+        // Aplicar búsqueda normal sobre la columna Estado
+        instanciaTablaReportes
+            .column(6)
+            .search(estadoSeleccionado, false, true, true)
+            .draw();
+
+    });
+
+}
+
+// =========================================
+// BOTÓN LIMPIAR FILTROS
+// =========================================
+
+const botonLimpiarFiltro = document.getElementById(
+    "limpiar-filtro-reportes"
+);
+
+if (botonLimpiarFiltro && filtroEstadoReportes) {
+
+    botonLimpiarFiltro.addEventListener("click", function(evento) {
+
+        // Evitar que se recargue la página
+        evento.preventDefault();
+
+        // Restablecer el selector
+        filtroEstadoReportes.value = "";
+
+        // Limpiar búsqueda general y búsquedas por columna
+        instanciaTablaReportes
+            .search("")
+            .columns()
+            .search("")
+            .draw();
+
+        // Vaciar visualmente el buscador general
+        tablaReportes
+            .closest(".dataTables_wrapper")
+            .find(".dataTables_filter input")
+            .val("");
+
+    });
+
+}
 
 // =========================================
 // NAVEGACIÓN AL HACER CLIC EN UNA FILA

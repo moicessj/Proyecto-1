@@ -2076,7 +2076,9 @@ header.barra-superior .marca-institucional {
 .informacion-cuenta {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+
+    text-align: center;
 
     gap: 0.45rem;
 
@@ -6890,4 +6892,71 @@ body.pagina-principal .ayuda-desplazamiento-tabla {
         font-size: 0.75rem;
         text-align: center;
     }
+}
+
+/* =========================================
+   ACCIÓN VER DETALLES - TABLA DE REPORTES
+========================================= */
+
+.acciones-reporte {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#tabla-reportes .boton-detalles-reporte {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 2.3rem;
+    height: 2.3rem;
+
+    padding: 0;
+
+    border: none;
+    border-radius: 0.5rem;
+
+    background: transparent;
+    color: #b77900;
+
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+#tabla-reportes .boton-detalles-reporte svg {
+    width: 1.35rem;
+    height: 1.35rem;
+
+    display: block;
+}
+
+/* EFECTO AL PASAR EL CURSOR */
+
+#tabla-reportes .boton-detalles-reporte:hover {
+    background-color: rgba(183, 121, 0, 0.12);
+
+    transform: scale(1.08);
+}
+
+/* ACCESIBILIDAD */
+
+#tabla-reportes .boton-detalles-reporte:focus-visible {
+    outline: 2px solid var(--color-foco);
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   APERTURA INMEDIATA DE SELECTORES
+========================================= */
+
+select {
+    transition: none !important;
+    animation: none !important;
 }

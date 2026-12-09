@@ -609,9 +609,18 @@ render: function (dato, tipo, fila) {
 
             lengthMenu: [10, 25, 50, 100],
 
-            ordering: true,
+            // PERMITIR ORDENAR LAS COLUMNAS
+ordering: true,
 
-            order: [],
+// DESACTIVAR ORDENAMIENTO EN COLUMNAS INNECESARIAS
+columnDefs: [
+    {
+        targets: [1, 2, 4],
+        orderable: false
+    }
+],
+
+order: [],
 
             searching: true,
 
