@@ -1,7 +1,6 @@
-
 <?php
 
-session_start();
+require_once __DIR__ . '/config/sesion.php';
 
 // Detectar solicitudes AJAX enviadas desde el modal
 $esSolicitudAjax = (

@@ -1,13 +1,30 @@
-
 <?php
 
 header('Content-Type: application/json; charset=utf-8');
 
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+
 // Utilizar la misma conexión de tu proyecto
 require_once __DIR__ . "/conexion.php";
 
+// Permitir únicamente solicitudes POST
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+
+    http_response_code(405);
+
+    echo json_encode([
+        'existe' => false,
+        'mensaje' => 'Método de solicitud no permitido.'
+    ]);
+
+    exit;
+}
+
 // Recibir el correo desde JavaScript
-$correo = trim($_POST['correo'] ?? '');
+$correo = isset($_POST['correo']) && is_string($_POST['correo'])
+    ? trim($_POST['correo'])
+    : '';
 
 // Verificar que el correo tenga formato válido
 if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {

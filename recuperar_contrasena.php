@@ -1,7 +1,6 @@
-
 <?php
 
-session_start();
+require_once __DIR__ . '/config/sesion.php';
 
 // Detectar solicitudes AJAX que esperan una respuesta JSON
 $esSolicitudAjax = (
@@ -81,6 +80,125 @@ if (
             $mensaje = 'Si existe una cuenta asociada a ese correo, recibirás un enlace para restablecer tu contraseña. Revisa también tu carpeta de Spam.';
 
             try {
+
+// ============================================
+// CONTROL DE SOLICITUDES DE RECUPERACIÓN
+// ============================================
+
+// Obtener la clave privada configurada en .env
+$claveLimite = $_ENV['LOGIN_RATE_LIMIT_KEY']
+    ?? getenv('LOGIN_RATE_LIMIT_KEY')
+    ?: '';
+
+// Verificar que la clave sea válida
+if (
+    !is_string($claveLimite) ||
+    !preg_match('/^[a-f0-9]{64}$/i', $claveLimite)
+) {
+    throw new RuntimeException(
+        'La clave LOGIN_RATE_LIMIT_KEY no está configurada correctamente.'
+    );
+}
+
+// Obtener la IP de la conexión
+$ipCliente = $_SERVER['REMOTE_ADDR'] ?? 'desconocida';
+
+if (!is_string($ipCliente)) {
+    $ipCliente = 'desconocida';
+}
+
+// Generar identificadores protegidos mediante HMAC
+$identificadorCorreoIP = hash_hmac(
+    'sha256',
+    strtolower(trim($correo)) . '|' . $ipCliente,
+    $claveLimite
+);
+
+$identificadorIP = hash_hmac(
+    'sha256',
+    $ipCliente,
+    $claveLimite
+);
+
+// Definir los dos límites
+$limitesRecuperacion = [
+    [
+        'tipo' => 'correo_ip',
+        'identificador' => $identificadorCorreoIP,
+        'maximo' => 3
+    ],
+    [
+        'tipo' => 'ip',
+        'identificador' => $identificadorIP,
+        'maximo' => 10
+    ]
+];
+
+// Preparar consulta para registrar cada solicitud
+$consultaLimite = $conexion->prepare(
+    "INSERT INTO public.intentos_recuperacion_contrasena
+    (
+        tipo_limite,
+        identificador_hash,
+        solicitudes,
+        ventana_inicio,
+        actualizado_en
+    )
+    VALUES
+    (
+        :tipo,
+        :identificador,
+        1,
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP
+    )
+
+    ON CONFLICT (tipo_limite, identificador_hash)
+    DO UPDATE SET
+
+        solicitudes = CASE
+            WHEN public.intentos_recuperacion_contrasena.ventana_inicio
+                 <= CURRENT_TIMESTAMP - INTERVAL '15 minutes'
+            THEN 1
+            ELSE public.intentos_recuperacion_contrasena.solicitudes + 1
+        END,
+
+        ventana_inicio = CASE
+            WHEN public.intentos_recuperacion_contrasena.ventana_inicio
+                 <= CURRENT_TIMESTAMP - INTERVAL '15 minutes'
+            THEN CURRENT_TIMESTAMP
+            ELSE public.intentos_recuperacion_contrasena.ventana_inicio
+        END,
+
+        actualizado_en = CURRENT_TIMESTAMP
+
+    RETURNING solicitudes"
+);
+
+// Comprobar ambos límites
+$limiteSuperado = false;
+
+foreach ($limitesRecuperacion as $limite) {
+
+    $consultaLimite->execute([
+        ':tipo' => $limite['tipo'],
+        ':identificador' => $limite['identificador']
+    ]);
+
+    $resultadoLimite = $consultaLimite->fetch(PDO::FETCH_ASSOC);
+
+    if (
+        !$resultadoLimite ||
+        (int)$resultadoLimite['solicitudes'] > $limite['maximo']
+    ) {
+
+        $limiteSuperado = true;
+
+    }
+}
+
+// Continuar únicamente si no se superaron los límites
+if (!$limiteSuperado) {
 
                 // Buscar al usuario
                 $consulta = $conexion->prepare(
@@ -242,6 +360,7 @@ if (
                             . $usuario['id_usuario']
                         );
                     }
+                }
                 }
 
             } catch (Throwable $e) {

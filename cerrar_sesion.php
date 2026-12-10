@@ -1,6 +1,24 @@
 <?php
 
-session_start();
+require_once __DIR__ . '/config/sesion.php';
+
+// Solo permitir solicitudes POST
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit('Método de solicitud no permitido.');
+}
+
+// Verificar protección CSRF
+$csrfEnviado = $_POST['csrf_token'] ?? '';
+
+if (
+    !is_string($csrfEnviado) ||
+    empty($_SESSION['csrf_cerrar_sesion']) ||
+    !hash_equals($_SESSION['csrf_cerrar_sesion'], $csrfEnviado)
+) {
+    http_response_code(403);
+    exit('La solicitud no es válida.');
+}
 
 // Eliminar todas las variables de sesión
 $_SESSION = [];

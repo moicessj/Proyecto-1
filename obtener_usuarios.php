@@ -1,6 +1,6 @@
 <?php
 
-session_start();
+require_once __DIR__ . '/config/sesion.php';
 
 // Responder siempre en formato JSON
 header('Content-Type: application/json; charset=utf-8');

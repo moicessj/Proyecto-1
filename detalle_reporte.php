@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/config/sesion.php';
 
 if (!isset($_SESSION['id_usuario'])) {
     header("Location: index.php");
@@ -8,10 +8,18 @@ if (!isset($_SESSION['id_usuario'])) {
 
 require_once __DIR__ . "/conexion.php";
 
-$reporte_id = $_GET['id'] ?? null;
-if (!$reporte_id) {
+$reporte_id = filter_var(
+    $_GET['id'] ?? null,
+    FILTER_VALIDATE_INT
+);
+
+if (
+    $reporte_id === false ||
+    $reporte_id === null ||
+    $reporte_id <= 0
+) {
     header("Location: pagina_principal.php");
-    exit();
+    exit;
 }
 
 // Obtener el rol del usuario autenticado
@@ -89,16 +97,38 @@ $tecnico_id = $_SESSION['id_usuario'];
 $mensaje = '';
 $tipo_mensaje = '';
 
+// Protección CSRF para modificar reportes
+if (empty($_SESSION['csrf_detalle_reporte'])) {
+    $_SESSION['csrf_detalle_reporte'] = bin2hex(
+        random_bytes(32)
+    );
+}
 
 // Procesar formulario de actualización de estado / asignación / observación
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    $nuevo_estado = trim($_POST['estado'] ?? '');
+    // Verificar protección CSRF
+    $csrfEnviado = $_POST['csrf_token'] ?? '';
 
-    $asignarse = isset($_POST['asignarse']);
+    if (
+        !is_string($csrfEnviado) ||
+        empty($_SESSION['csrf_detalle_reporte']) ||
+        !hash_equals($_SESSION['csrf_detalle_reporte'], $csrfEnviado)
+    ) {
+        http_response_code(403);
+        exit('La solicitud no es válida. Recarga la página.');
+    }
 
-    $comentario = trim($_POST['comentario'] ?? '');
+    $nuevo_estado = isset($_POST['estado']) && is_string($_POST['estado'])
+    ? trim($_POST['estado'])
+    : '';
+
+$asignarse = isset($_POST['asignarse']);
+
+$comentario = isset($_POST['comentario']) && is_string($_POST['comentario'])
+    ? trim($_POST['comentario'])
+    : '';
 
 
     // Solo el administrador puede modificar reportes
@@ -275,7 +305,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         }
 
-        $mensaje = "Error al actualizar: " . $e->getMessage();
+        error_log(
+    'Error al actualizar reporte: ' . $e->getMessage()
+);
+
+$mensaje = "No se pudieron guardar los cambios. Inténtalo nuevamente.";
 
         $tipo_mensaje = "error";
 
@@ -314,7 +348,7 @@ $observaciones = $stmtObsList->fetchAll(PDO::FETCH_ASSOC);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detalle de Reporte #<?php echo htmlspecialchars($reporte['id']); ?></title>
+    <title>Detalle de Reporte #<?= (int)$reporte['id'] ?></title>
 
 <!-- Recuperar el tema antes de cargar los estilos -->
 <script>
@@ -528,7 +562,11 @@ title: <?php
 
             <h2 id="titulo-detalle">
                 Reporte #<?php echo htmlspecialchars($reporte['id']); ?>:
-                <?php echo htmlspecialchars($reporte['asunto']); ?>
+                <?php echo htmlspecialchars(
+    $reporte['asunto'],
+    ENT_QUOTES | ENT_SUBSTITUTE,
+    'UTF-8'
+); ?>
             </h2>
         </div>
 
@@ -541,7 +579,11 @@ title: <?php
                     ? 'estado-resuelto'
                     : 'estado-pendiente');
         ?>">
-            <?php echo htmlspecialchars($reporte['estado']); ?>
+            <?php echo htmlspecialchars(
+    $reporte['estado'],
+    ENT_QUOTES | ENT_SUBSTITUTE,
+    'UTF-8'
+); ?>
         </span>
 
     </div>
@@ -554,42 +596,76 @@ title: <?php
         <div class="detalle-dato">
             <span>Fecha de registro</span>
             <strong>
-                <?php echo htmlspecialchars($reporte['fecha_creacion']); ?>
+                <?php echo htmlspecialchars(
+    $reporte['fecha_creacion'] ?? '',
+    ENT_QUOTES | ENT_SUBSTITUTE,
+    'UTF-8'
+); ?>
             </strong>
         </div>
 
         <div class="detalle-dato">
             <span>Solicitante</span>
             <strong>
-                <?php echo htmlspecialchars($reporte['solicitante']); ?>
+                <?php echo htmlspecialchars(
+    $reporte['solicitante'],
+    ENT_QUOTES | ENT_SUBSTITUTE,
+    'UTF-8'
+); ?>
             </strong>
         </div>
 
         <div class="detalle-dato">
             <span>Departamento</span>
             <strong>
-                <?php echo htmlspecialchars($reporte['departamento']); ?>
+                <?php echo htmlspecialchars(
+    $reporte['departamento'],
+    ENT_QUOTES | ENT_SUBSTITUTE,
+    'UTF-8'
+); ?>
             </strong>
         </div>
 
         <div class="detalle-dato">
             <span>Tipo de problema</span>
             <strong>
-                <?php echo htmlspecialchars($reporte['tipo_problema']); ?>
+                <?php echo htmlspecialchars(
+    $reporte['tipo_problema'],
+    ENT_QUOTES | ENT_SUBSTITUTE,
+    'UTF-8'
+); ?>
             </strong>
         </div>
 
         <div class="detalle-dato">
-            <span>Prioridad</span>
-            <strong>
-                <?php echo htmlspecialchars($reporte['prioridad']); ?>
-            </strong>
-        </div>
+    <span>Prioridad</span>
+    <strong>
+        <?php
+        $prioridadGuardada = $reporte['prioridad'] ?? '';
+
+        $textosPrioridad = [
+    'Baja' => 'Baja (de 10 a 15 días)',
+    'Media' => 'Media (de 6 a 10 días)',
+    'Alta' => 'Alta (de 1 a 5 días)'
+];
+
+        echo htmlspecialchars(
+            $textosPrioridad[$prioridadGuardada] ?? $prioridadGuardada,
+            ENT_QUOTES,
+            'UTF-8'
+        );
+        ?>
+    </strong>
+</div>
 
         <div class="detalle-dato">
             <span>Técnico asignado</span>
             <strong>
-                <?php echo htmlspecialchars($reporte['tecnico_nombre'] ?? 'Ninguno'); ?>
+                <?php echo htmlspecialchars(
+    $reporte['tecnico_nombre'] ?? 'Ninguno',
+    ENT_QUOTES | ENT_SUBSTITUTE,
+    'UTF-8'
+); ?>
             </strong>
         </div>
 
@@ -603,7 +679,13 @@ title: <?php
         <h3>Descripción detallada</h3>
 
         <p>
-            <?php echo nl2br(htmlspecialchars($reporte['descripcion'])); ?>
+            <?php echo nl2br(
+    htmlspecialchars(
+        $reporte['descripcion'],
+        ENT_QUOTES | ENT_SUBSTITUTE,
+        'UTF-8'
+    )
+); ?>
         </p>
 
     </div>
@@ -637,6 +719,15 @@ title: <?php
           action="detalle_reporte.php?id=<?php echo (int)$reporte['id']; ?>"
           class="formulario-actualizacion">
 
+          <input
+    type="hidden"
+    name="csrf_token"
+    value="<?= htmlspecialchars(
+        $_SESSION['csrf_detalle_reporte'],
+        ENT_QUOTES,
+        'UTF-8'
+    ) ?>"
+>
 
         <!-- ASIGNACIÓN DE TÉCNICO -->
 

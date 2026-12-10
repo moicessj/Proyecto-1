@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/config/sesion.php';
 
 // Verificar que el usuario haya iniciado sesión
 if (!isset($_SESSION['id_usuario'])) {
@@ -10,18 +10,75 @@ if (!isset($_SESSION['id_usuario'])) {
 // Verificar que la petición venga del formulario por método POST
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["guardar_reporte"])) {
 
+    // Verificar protección CSRF
+    $csrfEnviado = $_POST['csrf_token'] ?? '';
+
+    if (
+        !is_string($csrfEnviado) ||
+        empty($_SESSION['csrf_reporte']) ||
+        !hash_equals($_SESSION['csrf_reporte'], $csrfEnviado)
+    ) {
+        http_response_code(403);
+        exit('La solicitud no es válida. Recarga la página.');
+    }
+
     // Incluir la conexión a la base de datos 'proyecto'
     require_once __DIR__ . "/conexion.php";
 
-    // Recoger y limpiar los datos del formulario
-    $departamento  = trim($_POST["departamento"] ?? '');
-    $tipo_problema = trim($_POST["tipo_problema"] ?? '');
-    $asunto        = trim($_POST["asunto"] ?? '');
-    $descripcion   = trim($_POST["descripcion"] ?? '');
-    $prioridad     = trim($_POST["prioridad"] ?? 'Media');
+    // Obtener los datos comprobando que sean cadenas de texto
+$departamento = isset($_POST["departamento"]) && is_string($_POST["departamento"])
+    ? trim($_POST["departamento"])
+    : '';
+
+$tipo_problema = isset($_POST["tipo_problema"]) && is_string($_POST["tipo_problema"])
+    ? trim($_POST["tipo_problema"])
+    : '';
+
+$asunto = isset($_POST["asunto"]) && is_string($_POST["asunto"])
+    ? trim($_POST["asunto"])
+    : '';
+
+$descripcion = isset($_POST["descripcion"]) && is_string($_POST["descripcion"])
+    ? trim($_POST["descripcion"])
+    : '';
+
+$prioridad = isset($_POST["prioridad"]) && is_string($_POST["prioridad"])
+    ? trim($_POST["prioridad"])
+    : '';
+
+    // Valores permitidos para departamento
+$departamentosPermitidos = [
+    'Sistemas',
+    'Infraestructura',
+    'Seguridad',
+    'Telecomunicaciones'
+];
+
+// Valores permitidos para tipo de problema
+$tiposProblemaPermitidos = [
+    'Computadora',
+    'Impresora',
+    'Internet',
+    'Software',
+    'Otros'
+];
+
+// Valores permitidos para prioridad
+$prioridadesPermitidas = [
+    'Baja',
+    'Media',
+    'Alta'
+];
 
     // Validar que los campos obligatorios no estén vacíos
-    if (empty($departamento) || empty($tipo_problema) || empty($asunto) || empty($descripcion)) {
+    if (
+    !in_array($departamento, $departamentosPermitidos, true) ||
+    !in_array($tipo_problema, $tiposProblemaPermitidos, true) ||
+    !in_array($prioridad, $prioridadesPermitidas, true) ||
+    $asunto === '' ||
+    !preg_match('/^.{1,150}$/us', $asunto) ||
+    $descripcion === ''
+) {
         $_SESSION['mensaje_reporte'] = "Por favor, completa todos los campos obligatorios.";
         $_SESSION['tipo_mensaje'] = "error";
         header("Location: pagina_principal.php");
@@ -73,6 +130,7 @@ if (!in_array($rolActual, ['solicitante', 'administrador'], true)) {
 $usuario_id = $_SESSION['id_usuario'];
 
         // Opcional: Actualizar el departamento en el perfil del usuario si lo ingresó
+        $conexion->beginTransaction();
         $sqlUpdateDepto = "UPDATE public.usuario SET departamento = :depto WHERE id_usuario = :id";
         $stmtDepto = $conexion->prepare($sqlUpdateDepto);
         $stmtDepto->execute([':depto' => $departamento, ':id' => $usuario_id]);
@@ -89,15 +147,30 @@ $usuario_id = $_SESSION['id_usuario'];
             ':descripcion'   => $descripcion,
             ':prioridad'     => $prioridad
         ]);
+        $conexion->commit();
 
         // Guardar mensaje de éxito temporal en sesión (patrón PRG)
         $_SESSION['mensaje_reporte'] = "¡Reporte registrado exitosamente!";
         $_SESSION['tipo_mensaje'] = "exito";
 
-    } catch (Exception $e) {
-        $_SESSION['mensaje_reporte'] = "Error al guardar el reporte: " . $e->getMessage();
-        $_SESSION['tipo_mensaje'] = "error";
+    } catch (Throwable $e) {
+
+    // Registrar el error técnico
+    error_log(
+        'Error al registrar reporte: ' . $e->getMessage()
+    );
+
+        // Revertir las operaciones si ocurre un error
+    if ($conexion->inTransaction()) {
+        $conexion->rollBack();
     }
+
+    // Mostrar un mensaje general al usuario
+    $_SESSION['mensaje_reporte'] =
+        "No se pudo guardar el reporte. Inténtalo nuevamente.";
+
+    $_SESSION['tipo_mensaje'] = "error";
+}
 
     // Redirigir de vuelta a la página principal
     header("Location: pagina_principal.php");

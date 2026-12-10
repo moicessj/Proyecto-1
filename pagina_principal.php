@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/config/sesion.php';
 
 // Comprueba si el usuario ha iniciado sesión; si no, lo redirige al index (login)
 if (!isset($_SESSION['id_usuario'])) {
@@ -64,6 +64,17 @@ if (empty($_SESSION['csrf_cambiar_contrasena'])) {
     $_SESSION['csrf_cambiar_contrasena'] = bin2hex(random_bytes(32));
 }
 
+// Protección CSRF para cerrar sesión
+if (empty($_SESSION['csrf_cerrar_sesion'])) {
+    $_SESSION['csrf_cerrar_sesion'] = bin2hex(
+        random_bytes(32)
+    );
+}
+
+// Protección CSRF para registrar reportes
+if (empty($_SESSION['csrf_reporte'])) {
+    $_SESSION['csrf_reporte'] = bin2hex(random_bytes(32));
+}
 
     // A partir de aquí continúa el código normal para listar reportes y estadísticas...
 
@@ -416,13 +427,31 @@ if (in_array($rol_usuario, ['administrador', 'tecnico'], true)) {
 
             <!-- CERRAR SESIÓN -->
 
-            <a href="cerrar_sesion.php"
-               class="opcion-menu opcion-cerrar">
+            <form
+    action="cerrar_sesion.php"
+    method="POST"
+    class="form-cerrar-sesion">
 
-                <span class="icono-opcion">↪</span>
-                <span>Cerrar sesión</span>
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="<?= htmlspecialchars(
+            $_SESSION['csrf_cerrar_sesion'],
+            ENT_QUOTES,
+            'UTF-8'
+        ) ?>"
+    >
 
-             </a>
+    <button
+        type="submit"
+        class="opcion-menu opcion-cerrar">
+
+        <span class="icono-opcion">↪</span>
+        <span>Cerrar sesión</span>
+
+    </button>
+
+</form>
 
             </div>
 
@@ -536,7 +565,15 @@ if (in_array($rol_usuario, ['administrador', 'tecnico'], true)) {
             method="POST"
             class="formulario-reporte">
 
-
+<input
+    type="hidden"
+    name="csrf_token"
+    value="<?= htmlspecialchars(
+        $_SESSION['csrf_reporte'],
+        ENT_QUOTES,
+        'UTF-8'
+    ) ?>"
+>
             
 <div class="grupo-campo">
 
@@ -600,6 +637,7 @@ if (in_array($rol_usuario, ['administrador', 'tecnico'], true)) {
                     type="text"
                     id="asunto"
                     name="asunto"
+                    maxlength="150"
                     required>
 
             </div>
@@ -627,19 +665,19 @@ if (in_array($rol_usuario, ['administrador', 'tecnico'], true)) {
                 </label>
 
                 <select
-                    id="prioridad"
-                    name="prioridad"
-                    required>
+    id="prioridad"
+    name="prioridad"
+    required>
 
-                    <option value="Baja">Baja (de 1 semana a 1 mes)</option>
+    <option value="Baja">Baja (de 10 a 15 días)</option>
 
-<option value="Media" selected>
-    Media (de 4 a 6 días)
-</option>
+    <option value="Media" selected>
+        Media (de 6 a 10 días)
+    </option>
 
-<option value="Alta">Alta (de 1 a 3 días)</option>
+    <option value="Alta">Alta (de 1 a 5 días)</option>
 
-                </select>
+</select>
 
             </div>
 
@@ -1472,7 +1510,13 @@ if (empty($_SESSION['csrf_crear_admin'])) {
 </div>
 
     <?php if (!empty($error_consulta)): ?>
-        <p style="color: #b71c1c; font-weight: bold;"><?php echo htmlspecialchars($error_consulta); ?></p>
+        <p style="color: #b71c1c; font-weight: bold;">
+    <?= htmlspecialchars(
+        $error_consulta,
+        ENT_QUOTES | ENT_SUBSTITUTE,
+        'UTF-8'
+    ) ?>
+</p>
     <?php elseif (empty($lista_reportes)): ?>
         <p>No hay reportes registrados en este momento.</p>
     <?php else: ?>

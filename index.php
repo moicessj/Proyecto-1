@@ -1,7 +1,14 @@
-
 <?php
 
-session_start();
+require_once __DIR__ . '/config/sesion.php';
+
+// Protección CSRF para registro e inicio de sesión
+if (empty($_SESSION['csrf_autenticacion'])) {
+    $_SESSION['csrf_autenticacion'] = bin2hex(
+        random_bytes(32)
+    );
+}
+
 // Protección CSRF para la verificación del registro
 if (empty($_SESSION['csrf_verificar_registro'])) {
     $_SESSION['csrf_verificar_registro'] = bin2hex(random_bytes(32));
@@ -52,8 +59,26 @@ $contrasena = "";
 $mensajeLogin = "";
 
 // Conservar los valores del inicio de sesión
-$correoLogin = $valoresLogin["correo"] ?? "";
+$correoLogin = $valoresLogin["correo"]
+    ?? ($_SESSION['login_bloqueo_correo'] ?? '');
+
 $contrasenaLogin = "";
+
+// Recuperar la fecha de vencimiento del bloqueo
+$loginBloqueoHasta = (int)(
+    $_SESSION['login_bloqueo_hasta'] ?? 0
+);
+
+// Eliminar el bloqueo visual cuando haya vencido
+if ($loginBloqueoHasta <= time()) {
+
+    unset(
+        $_SESSION['login_bloqueo_hasta'],
+        $_SESSION['login_bloqueo_correo']
+    );
+
+    $loginBloqueoHasta = 0;
+}
 
 // Detectar si existe un registro pendiente de verificación
 $correoPendienteVerificacion =
@@ -119,6 +144,18 @@ foreach ($dominiosCorreoPermitidos as $dominio) {
 // ==========================================
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["registrar"])) {
+
+    // Verificar protección CSRF del registro
+    $csrfEnviado = $_POST['csrf_token'] ?? '';
+
+    if (
+        !is_string($csrfEnviado) ||
+        empty($_SESSION['csrf_autenticacion']) ||
+        !hash_equals($_SESSION['csrf_autenticacion'], $csrfEnviado)
+    ) {
+        http_response_code(403);
+        exit('La solicitud no es válida. Recarga la página e inténtalo nuevamente.');
+    }
 
     $erroresRegistro = $erroresRegistroVacios;
 
@@ -497,6 +534,18 @@ if ($verificar->fetchColumn() !== false) {
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["iniciar_sesion"])) {
 
+    // Verificar protección CSRF del inicio de sesión
+    $csrfEnviado = $_POST['csrf_token'] ?? '';
+
+    if (
+        !is_string($csrfEnviado) ||
+        empty($_SESSION['csrf_autenticacion']) ||
+        !hash_equals($_SESSION['csrf_autenticacion'], $csrfEnviado)
+    ) {
+        http_response_code(403);
+        exit('La solicitud no es válida. Recarga la página e inténtalo nuevamente.');
+    }
+
     $erroresLogin = $erroresLoginVacios;
    $correoLocalLogin = isset($_POST["correo_local"]) && is_string($_POST["correo_local"])
     ? trim($_POST["correo_local"])
@@ -535,69 +584,405 @@ $correoLogin = $correoLocalLogin . $dominioCorreoLogin;
 
 
     // Consultar solamente si los campos están completos
+if (
+    $erroresLogin["correo"] === "" &&
+    $erroresLogin["contrasena"] === ""
+) {
+
+    // Obtener la clave privada del sistema
+    $loginRateLimitKey = $_ENV['LOGIN_RATE_LIMIT_KEY'] ?? '';
+
+    // Comprobar que la clave tenga el formato esperado
     if (
-        $erroresLogin["correo"] === "" &&
-        $erroresLogin["contrasena"] === ""
+        !is_string($loginRateLimitKey) ||
+        !preg_match('/^[a-f0-9]{64}$/i', $loginRateLimitKey)
     ) {
 
-        $consulta = $conexion->prepare(
-    "SELECT
-        id_usuario,
-        \"nombre_Completo\",
-        correo,
-        contrasena,
-        rol,
-        CASE
-            WHEN activo IS TRUE THEN 1
-            ELSE 0
-        END AS activo
-     FROM public.usuario
-     WHERE correo = :correo"
-);
+        error_log("No está configurada correctamente LOGIN_RATE_LIMIT_KEY.");
 
-        $consulta->execute([
-            "correo" => $correoLogin
-        ]);
+        $erroresLogin["contrasena"] =
+            "No se pudo validar el acceso. Inténtalo nuevamente.";
 
-       
+    } else {
 
+        // Obtener la IP de la conexión
+        $ipCliente = $_SERVER['REMOTE_ADDR'] ?? 'desconocida';
 
-        // Comprobar si existe el correo
-$usuario = $consulta->fetch();
+        if (!is_string($ipCliente)) {
+            $ipCliente = 'desconocida';
+        }
 
-// Comprobar si existe la cuenta
-if (!$usuario) {
+        // Normalizar el correo
+        $correoNormalizado = strtolower(trim($correoLogin));
 
-    $erroresLogin["correo"] = "No existe una cuenta registrada con este correo.";
+        // Generar identificador protegido con HMAC
+        $identificadorHash = hash_hmac(
+            'sha256',
+            $correoNormalizado . '|' . $ipCliente,
+            $loginRateLimitKey
+        );
 
-} elseif (!password_verify($contrasenaLogin, $usuario["contrasena"])) {
+        try {
 
-    $erroresLogin["contrasena"] = "La contraseña es incorrecta.";
+            // 1. Comprobar si existe un bloqueo activo
+            $consultaBloqueo = $conexion->prepare(
+                "SELECT
+                    CASE
+                        WHEN bloqueado_hasta > CURRENT_TIMESTAMP
+                        THEN 1
+                        ELSE 0
+                    END AS esta_bloqueado,
 
-} elseif ((int)$usuario["activo"] !== 1) {
+                    CASE
+                        WHEN bloqueado_hasta > CURRENT_TIMESTAMP
+                        THEN GREATEST(
+                            1,
+                            CEIL(
+                                EXTRACT(
+                                    EPOCH FROM (
+                                        bloqueado_hasta - CURRENT_TIMESTAMP
+                                    )
+                                ) / 60
+                            )::integer
+                        )
+                        ELSE 0
+                    END AS minutos_restantes
+                    ,
+EXTRACT(EPOCH FROM bloqueado_hasta)::bigint
+AS bloqueo_hasta_epoch
 
-    $erroresLogin["correo"] = "Esta cuenta está desactivada. Contacta con un administrador.";
+                 FROM public.intentos_inicio_sesion
+                 WHERE identificador_hash = :identificador_hash"
+            );
 
-} elseif (!in_array($usuario["rol"], ["solicitante", "administrador", "tecnico"], true)) {
+            $consultaBloqueo->execute([
+                ':identificador_hash' => $identificadorHash
+            ]);
 
-    $erroresLogin["correo"] = "La cuenta no tiene un rol válido. Contacta al administrador.";
+            $estadoBloqueo = $consultaBloqueo->fetch(PDO::FETCH_ASSOC);
+
+            // Conservar el vencimiento real del bloqueo
+if (
+    $estadoBloqueo &&
+    (int)$estadoBloqueo['esta_bloqueado'] === 1
+) {
+
+    $_SESSION['login_bloqueo_hasta'] =
+        (int)$estadoBloqueo['bloqueo_hasta_epoch'];
+
+    $_SESSION['login_bloqueo_correo'] = $correoLogin;
 
 } else {
 
-    // Inicio de sesión exitoso: regenerar ID de sesión por seguridad
-    session_regenerate_id(true);
+    unset(
+        $_SESSION['login_bloqueo_hasta'],
+        $_SESSION['login_bloqueo_correo']
+    );
 
-    // Guardar las variables de sesión necesarias incluyendo el rol verificado
-    $_SESSION["id_usuario"] = $usuario["id_usuario"];
-    $_SESSION["correo"] = $usuario["correo"];
-    $_SESSION["usuario"] = $usuario["nombre_Completo"];
-    $_SESSION["rol"] = $usuario["rol"];
-
-    // Redirigir a la página principal
-    header("Location: pagina_principal.php");
-    exit;
 }
+
+            // Si existe un bloqueo, impedir el inicio de sesión
+            if (
+                $estadoBloqueo &&
+                (int)$estadoBloqueo['esta_bloqueado'] === 1
+            ) {
+
+                $minutosRestantes = max(
+                    1,
+                    (int)$estadoBloqueo['minutos_restantes']
+                );
+
+                $erroresLogin["contrasena"] =
+                    "Has superado los 5 intentos permitidos. "
+                    . "Inténtalo nuevamente dentro de aproximadamente "
+                    . $minutosRestantes
+                    . " minutos.";
+
+            } else {
+
+                // 2. Buscar al usuario
+                $consulta = $conexion->prepare(
+                    "SELECT
+                        id_usuario,
+                        \"nombre_Completo\",
+                        correo,
+                        contrasena,
+                        rol,
+
+                        CASE
+                            WHEN activo IS TRUE THEN 1
+                            ELSE 0
+                        END AS activo
+
+                     FROM public.usuario
+                     WHERE correo = :correo"
+                );
+
+                $consulta->execute([
+                    "correo" => $correoLogin
+                ]);
+
+                $usuario = $consulta->fetch(PDO::FETCH_ASSOC);
+
+                // 3. Comprobar si las credenciales son incorrectas
+                if (
+                    !$usuario ||
+                    !password_verify(
+                        $contrasenaLogin,
+                        $usuario["contrasena"]
+                    )
+                ) {
+
+                    // Registrar un intento fallido
+                    $registrarIntento = $conexion->prepare(
+                        "INSERT INTO public.intentos_inicio_sesion
+                        (
+                            identificador_hash,
+                            intentos,
+                            ventana_inicio,
+                            bloqueado_hasta,
+                            actualizado_en
+                        )
+                        VALUES
+                        (
+                            :identificador_hash,
+                            1,
+                            CURRENT_TIMESTAMP,
+                            NULL,
+                            CURRENT_TIMESTAMP
+                        )
+
+                        ON CONFLICT (identificador_hash)
+                        DO UPDATE SET
+
+                            intentos = CASE
+                                WHEN
+                                    public.intentos_inicio_sesion.ventana_inicio
+                                    <= CURRENT_TIMESTAMP - INTERVAL '15 minutes'
+
+                                    OR (
+                                        public.intentos_inicio_sesion.bloqueado_hasta
+                                        IS NOT NULL
+
+                                        AND public.intentos_inicio_sesion.bloqueado_hasta
+                                        <= CURRENT_TIMESTAMP
+                                    )
+
+                                THEN 1
+
+                                ELSE LEAST(
+                                    public.intentos_inicio_sesion.intentos + 1,
+                                    5
+                                )
+                            END,
+
+                            ventana_inicio = CASE
+                                WHEN
+                                    public.intentos_inicio_sesion.ventana_inicio
+                                    <= CURRENT_TIMESTAMP - INTERVAL '15 minutes'
+
+                                    OR (
+                                        public.intentos_inicio_sesion.bloqueado_hasta
+                                        IS NOT NULL
+
+                                        AND public.intentos_inicio_sesion.bloqueado_hasta
+                                        <= CURRENT_TIMESTAMP
+                                    )
+
+                                THEN CURRENT_TIMESTAMP
+
+                                ELSE public.intentos_inicio_sesion.ventana_inicio
+                            END,
+
+                            bloqueado_hasta = CASE
+                                WHEN
+                                    public.intentos_inicio_sesion.ventana_inicio
+                                    <= CURRENT_TIMESTAMP - INTERVAL '15 minutes'
+
+                                    OR (
+                                        public.intentos_inicio_sesion.bloqueado_hasta
+                                        IS NOT NULL
+
+                                        AND public.intentos_inicio_sesion.bloqueado_hasta
+                                        <= CURRENT_TIMESTAMP
+                                    )
+
+                                THEN NULL
+
+                                WHEN public.intentos_inicio_sesion.intentos >= 4
+
+                                THEN CURRENT_TIMESTAMP + INTERVAL '15 minutes'
+
+                                ELSE public.intentos_inicio_sesion.bloqueado_hasta
+                            END,
+
+                            actualizado_en = CURRENT_TIMESTAMP
+
+                        RETURNING
+                            intentos,
+
+EXTRACT(EPOCH FROM bloqueado_hasta)::bigint
+AS bloqueo_hasta_epoch,
+
+                            CASE
+                                WHEN bloqueado_hasta > CURRENT_TIMESTAMP
+                                THEN 1
+                                ELSE 0
+                            END AS esta_bloqueado,
+
+                            CASE
+                                WHEN bloqueado_hasta > CURRENT_TIMESTAMP
+                                THEN GREATEST(
+                                    1,
+                                    CEIL(
+                                        EXTRACT(
+                                            EPOCH FROM (
+                                                bloqueado_hasta - CURRENT_TIMESTAMP
+                                            )
+                                        ) / 60
+                                    )::integer
+                                )
+                                ELSE 0
+                            END AS minutos_restantes"
+                    );
+
+                    $registrarIntento->execute([
+                        ':identificador_hash' => $identificadorHash
+                    ]);
+
+                    $resultadoIntento = $registrarIntento->fetch(
+                        PDO::FETCH_ASSOC
+                    );
+
+                    // Guardar el vencimiento cuando se active el bloqueo
+if (
+    $resultadoIntento &&
+    (int)$resultadoIntento['esta_bloqueado'] === 1
+) {
+
+    $_SESSION['login_bloqueo_hasta'] =
+        (int)$resultadoIntento['bloqueo_hasta_epoch'];
+
+    $_SESSION['login_bloqueo_correo'] = $correoLogin;
+
+} else {
+
+    unset(
+        $_SESSION['login_bloqueo_hasta'],
+        $_SESSION['login_bloqueo_correo']
+    );
+
+}
+
+                    // Comprobar si se alcanzó el límite
+                    if (
+                        $resultadoIntento &&
+                        (int)$resultadoIntento['esta_bloqueado'] === 1
+                    ) {
+
+                        $minutosRestantes = max(
+                            1,
+                            (int)$resultadoIntento['minutos_restantes']
+                        );
+
+                        $erroresLogin["contrasena"] =
+                            "Has superado los 5 intentos permitidos. "
+                            . "Tu acceso está bloqueado durante aproximadamente "
+                            . $minutosRestantes
+                            . " minutos.";
+
+                    } else {
+
+    // Obtener la cantidad de intentos realizados
+    $intentosRealizados = (int)(
+        $resultadoIntento['intentos'] ?? 1
+    );
+
+    // Calcular los intentos restantes
+    $intentosRestantes = max(
+        0,
+        5 - $intentosRealizados
+    );
+
+    // Mostrar un mensaje general para no revelar
+    // si el correo está registrado o no
+    $erroresLogin["contrasena"] =
+        "El correo o la contraseña son incorrectos. "
+        . "Te quedan "
+        . $intentosRestantes
+        . (
+            $intentosRestantes === 1
+                ? " intento."
+                : " intentos."
+        );
+
+}
+
+                } elseif ((int)$usuario["activo"] !== 1) {
+
+                    $erroresLogin["correo"] =
+                        "Esta cuenta está desactivada. Contacta con un administrador.";
+
+                } elseif (
+                    !in_array(
+                        $usuario["rol"],
+                        ["solicitante", "administrador", "tecnico"],
+                        true
+                    )
+                ) {
+
+                    $erroresLogin["correo"] =
+                        "La cuenta no tiene un rol válido. Contacta al administrador.";
+
+                } else {
+
+                    // 4. Eliminar el contador cuando el acceso es correcto
+                    $eliminarIntentos = $conexion->prepare(
+                        "DELETE FROM public.intentos_inicio_sesion
+                         WHERE identificador_hash = :identificador_hash"
+                    );
+
+                    $eliminarIntentos->execute([
+                        ':identificador_hash' => $identificadorHash
+                    ]);
+
+// Eliminar los datos temporales del bloqueo
+unset(
+    $_SESSION['login_bloqueo_hasta'],
+    $_SESSION['login_bloqueo_correo']
+);
+
+                    // Inicio de sesión exitoso:
+                    // regenerar ID de sesión por seguridad
+                    session_regenerate_id(true);
+
+                    // Guardar las variables de sesión necesarias
+                    $_SESSION["id_usuario"] = $usuario["id_usuario"];
+                    $_SESSION["correo"] = $usuario["correo"];
+                    $_SESSION["usuario"] = $usuario["nombre_Completo"];
+                    $_SESSION["rol"] = $usuario["rol"];
+
+                    // Redirigir a la página principal
+                    header("Location: pagina_principal.php");
+                    exit;
+                }
+            }
+
+        } catch (Throwable $e) {
+
+            // Registrar los detalles técnicos
+            error_log(
+                "Error en el control de intentos de inicio de sesión: "
+                . $e->getMessage()
+            );
+
+            // No permitir acceso cuando falla el control de seguridad
+            $erroresLogin["contrasena"] =
+                "No se pudo validar el inicio de sesión. "
+                . "Inténtalo nuevamente.";
         }
+    }
+}
 
     }
 
@@ -899,6 +1284,16 @@ $mostrarFormularioLogin = (
 
                 <form class="form" method="POST" action="index.php" novalidate id="formRegistro">
 
+<input
+    type="hidden"
+    name="csrf_token"
+    value="<?= htmlspecialchars(
+        $_SESSION['csrf_autenticacion'],
+        ENT_QUOTES,
+        'UTF-8'
+    ) ?>"
+>
+
                     <div class="campo">
 
                         <h4>Usuario:</h4>
@@ -1194,6 +1589,16 @@ $mostrarFormularioLogin = (
 
                 <form class="form" method="POST" action="index.php" novalidate>
 
+                <input
+    type="hidden"
+    name="csrf_token"
+    value="<?= htmlspecialchars(
+        $_SESSION['csrf_autenticacion'],
+        ENT_QUOTES,
+        'UTF-8'
+    ) ?>"
+>
+
                     <div class="campo">
 
                         <h4>Correo:</h4>
@@ -1329,6 +1734,44 @@ $mostrarFormularioLogin = (
     ) ?>
 
 </small>
+
+<div
+    id="temporizador-bloqueo-login"
+    hidden
+    data-bloqueo-hasta="<?= (int)$loginBloqueoHasta ?>"
+    data-correo-bloqueado="<?= htmlspecialchars(
+    strtolower(trim($correoLogin)),
+    ENT_QUOTES,
+    'UTF-8'
+) ?>"
+    role="group"
+    aria-label="Temporizador de bloqueo"
+    style="
+        margin-top: 12px;
+        padding: 12px;
+        border-radius: 8px;
+        background: #fff1f0;
+        color: #b42318;
+        text-align: center;
+        font-size: 13px;
+    ">
+
+    <span id="mensaje-bloqueo-login">
+        Tiempo restante de bloqueo:
+    </span>
+
+    <strong
+        id="tiempo-restante-login"
+        style="
+            display: block;
+            font-size: 28px;
+            margin-top: 5px;
+            font-weight: 700;
+        ">
+        15:00
+    </strong>
+
+</div>
 
                     </div>
 
@@ -2019,6 +2462,285 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 
+
+</script>
+
+<script>
+
+// ============================================
+// TEMPORIZADOR PERSISTENTE DE BLOQUEO DE LOGIN
+// ============================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const temporizador = document.getElementById(
+        "temporizador-bloqueo-login"
+    );
+
+    const campoCorreo = document.getElementById(
+        "correoLogin"
+    );
+
+    const dominioCorreo = document.getElementById(
+        "dominioCorreoLogin"
+    );
+
+    const textoTiempo = document.getElementById(
+        "tiempo-restante-login"
+    );
+
+    const mensajeTiempo = document.getElementById(
+        "mensaje-bloqueo-login"
+    );
+
+    if (
+        !temporizador ||
+        !campoCorreo ||
+        !dominioCorreo ||
+        !textoTiempo ||
+        !mensajeTiempo
+    ) {
+        return;
+    }
+
+    let bloqueoHasta = 0;
+    let intervalo = null;
+    let claveActual = null;
+    let solicitudes = 0;
+
+    const prefijoAlmacenamiento = "ivss_login_bloqueo_";
+
+
+    // Generar una clave local protegida a partir del correo
+    async function obtenerClaveCorreo() {
+
+        const correoCompleto = (
+            campoCorreo.value.trim() +
+            dominioCorreo.value.trim()
+        ).toLowerCase();
+
+        if (
+            !correoCompleto ||
+            !window.crypto ||
+            !window.crypto.subtle
+        ) {
+            return null;
+        }
+
+        const datos = new TextEncoder().encode(
+            correoCompleto
+        );
+
+        const resultado = await crypto.subtle.digest(
+            "SHA-256",
+            datos
+        );
+
+        const hash = Array.from(
+            new Uint8Array(resultado)
+        )
+        .map(byte => byte.toString(16).padStart(2, "0"))
+        .join("");
+
+        return prefijoAlmacenamiento + hash;
+    }
+
+
+    // Actualizar la cuenta regresiva
+    function actualizarTemporizador() {
+
+        const ahora = Math.floor(Date.now() / 1000);
+
+        const segundosRestantes = Math.max(
+            0,
+            bloqueoHasta - ahora
+        );
+
+        if (segundosRestantes <= 0) {
+
+            textoTiempo.textContent = "00:00";
+
+            mensajeTiempo.textContent =
+                "El bloqueo terminó. Ya puedes intentar iniciar sesión.";
+
+            if (claveActual) {
+
+                try {
+                    localStorage.removeItem(claveActual);
+                } catch (error) {
+                    // El temporizador seguirá funcionando.
+                }
+
+            }
+
+            if (intervalo !== null) {
+
+                clearInterval(intervalo);
+
+                intervalo = null;
+
+            }
+
+            bloqueoHasta = 0;
+
+            return;
+        }
+
+        const minutos = Math.floor(
+            segundosRestantes / 60
+        );
+
+        const segundos = segundosRestantes % 60;
+
+        textoTiempo.textContent =
+            String(minutos).padStart(2, "0") +
+            ":" +
+            String(segundos).padStart(2, "0");
+
+        mensajeTiempo.textContent =
+            "Tiempo restante de bloqueo:";
+    }
+
+
+    // Recuperar el vencimiento del servidor o del navegador
+    async function sincronizarTemporizador() {
+
+        const solicitudActual = ++solicitudes;
+
+        try {
+
+            const clave = await obtenerClaveCorreo();
+
+            // Evitar resultados de búsquedas anteriores
+            if (solicitudActual !== solicitudes) {
+                return;
+            }
+
+            claveActual = clave;
+
+            const ahora = Math.floor(Date.now() / 1000);
+
+            const correoActual = (
+                campoCorreo.value.trim() +
+                dominioCorreo.value.trim()
+            ).toLowerCase();
+
+            const correoBloqueado = (
+                temporizador.dataset.correoBloqueado || ""
+            ).trim().toLowerCase();
+
+            const fechaServidor = (
+                correoActual === correoBloqueado
+            )
+                ? Number(temporizador.dataset.bloqueoHasta || 0)
+                : 0;
+
+            let fechaGuardada = 0;
+
+            // Recuperar la fecha almacenada localmente
+            if (clave) {
+
+                try {
+
+                    fechaGuardada = Number(
+                        localStorage.getItem(clave) || 0
+                    );
+
+                } catch (error) {
+
+                    fechaGuardada = 0;
+
+                }
+
+            }
+
+
+            // Priorizar siempre la fecha proporcionada por PHP
+            if (fechaServidor > ahora) {
+
+                bloqueoHasta = fechaServidor;
+
+                if (clave) {
+
+                    try {
+
+                        localStorage.setItem(
+                            clave,
+                            String(bloqueoHasta)
+                        );
+
+                    } catch (error) {
+                        // PostgreSQL mantiene el bloqueo.
+                    }
+
+                }
+
+            } else if (fechaGuardada > ahora) {
+
+                // Recuperar el tiempo restante después de cerrar
+                // o recargar la página
+                bloqueoHasta = fechaGuardada;
+
+            } else {
+
+                bloqueoHasta = 0;
+
+                temporizador.hidden = true;
+
+                if (intervalo !== null) {
+
+                    clearInterval(intervalo);
+
+                    intervalo = null;
+
+                }
+
+                return;
+            }
+
+
+            // Mostrar el temporizador
+            temporizador.hidden = false;
+
+            actualizarTemporizador();
+
+            if (intervalo === null) {
+
+                intervalo = setInterval(
+                    actualizarTemporizador,
+                    1000
+                );
+
+            }
+
+        } catch (error) {
+
+            console.error(
+                "Error al sincronizar el temporizador:",
+                error
+            );
+
+        }
+
+    }
+
+
+    // Detectar cambios en el correo
+    campoCorreo.addEventListener(
+        "input",
+        sincronizarTemporizador
+    );
+
+    dominioCorreo.addEventListener(
+        "change",
+        sincronizarTemporizador
+    );
+
+
+    // Recuperar el temporizador al abrir la página
+    sincronizarTemporizador();
+
+});
 
 </script>
 
